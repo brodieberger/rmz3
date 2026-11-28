@@ -24,14 +24,17 @@ button has these steps too.
   from the game's tables: `sSaberMotions` in `src/weapon/saber.c`, and `sMotions` in
   `src/weapon/rod.c` by each rod attack's `rodID`, `gShieldGuardMotions` in `src/weapon/shield.c`.
   Walking, the game moves the shield by Zero's step (`sCoords`), and so does the editor. Versions
-  pair by number. The weapon starts on the body step from which their timings match
+  pair by number, except the wall slash: Zero's version 2 (charged) has the trail's version 1, and
+  his version 1 is no attack. The weapon starts on the body step from which their timings match
   (`weaponStart`): a step in for most saber attacks, at once for triple slash 2 and 3, the charge
   slash, the rolling slash and every rod attack. − and + shift it. Multi-phase attacks (split
-  heaven) pair each version with its partner's, and only the first carries the delay. Zero holds
-  his last frame once his animation ends, while a weapon is gone at its end, as in the game. The
-  run slash is left unpaired: its trail starts wherever Zero is in his run. Left unpaired because
-  they fly off: the thrown shield, buster shots, blizzard arrow and burst shot. `charge_saber_64`
-  is Omega Zero's. `unk_8e` is only reached from asm, unknown.
+  heaven) pair each version with its partner's, and only the first carries the delay, except the
+  air slash's landing, where the trail switches a frame after Zero. Zero holds his last frame once
+  his animation ends, while a weapon is gone at its end, as in the game. The run slash is left
+  unpaired: its trail starts wherever Zero is in his run. Left unpaired because they fly off: the
+  thrown shield, buster shots, blizzard arrow and burst shot. `charge_saber_64` is Omega Zero's.
+  `unk_8e` is only reached from asm, unknown. rmz3-to-ap's `tools/art/check_weapon_pairs.py`
+  checks all this against the game.
 - **Paint** with the pencil, eraser, fill and picker, in the sprite's 16 colours. Colour 0 is
   see-through. Right-click paints 0.
 - **Select** (M) moves part of a frame: drag a box, then drag inside it, or Shift + arrows. The

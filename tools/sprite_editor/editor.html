@@ -403,8 +403,18 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
   function partnerStep(tick, version) {
     const p = S.partner;
     if (!p || tick == null) return null;
-    const theirs = version % (p.seq ? p.seq.data.length : 1), body = isWeapon(S.dir) ? theirs : version;
-    const lag = body === 0 ? S.lag : 0, steps = stepsOf(p.seq, p.frames, theirs);
+    let theirs = version % (p.seq ? p.seq.data.length : 1);
+    // Wall slash: Zero's version 1 is no attack, his charged one (2) has the trail's version 1.
+    if ([S.dir, p.dir].includes('dynamic/zero/saber/wall')) {
+      if (isWeapon(S.dir)) theirs = version === 1 ? 2 : 0;
+      else if (version === 1) return null;
+      else theirs = version === 2 ? 1 : 0;
+    }
+    const body = isWeapon(S.dir) ? theirs : version;
+    let lag = body === 0 ? S.lag : 0;
+    // Air slash landing: the trail notices a frame after Zero does.
+    if (body === 1 && [S.dir, p.dir].includes('dynamic/zero/saber/air')) lag = 1;
+    const steps = stepsOf(p.seq, p.frames, theirs);
     const k = stepAt(steps, isWeapon(S.dir) ? tick + lag : tick - lag, !isWeapon(p.dir));
     return k == null ? null : [steps, k];
   }
