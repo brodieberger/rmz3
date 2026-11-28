@@ -20,8 +20,9 @@ button has these steps too.
   drawn over Zero while he swings (`sprites/dynamic/weapon/`, those at VRAM tile 48).
 - **Drawn with it** shows the body and its trail together, as in the game, timed by both
   sequences. H hides the partner to paint under it, **Edit it instead** swaps which one you
-  paint. The trail starts a frame or two into the swing (the body's first step, by default); −
-  and + shift it. Each saber animation's trail comes from the game's `sSaberMotions` table.
+  paint. Some attacks start the trail on Zero's first frame, others once his first step ends
+  (`TRAIL_AFTER_FIRST_STEP`, from each attack's `CreateWeaponSaber` call); − and + shift it.
+  Each saber animation's trail comes from the game's `sSaberMotions` table.
 - **Paint** with the pencil, eraser, fill and picker, in the sprite's 16 colours. Colour 0 is
   see-through. Right-click paints 0.
 - **Select** (M) moves part of a frame: drag a box, then drag inside it, or Shift + arrows. The

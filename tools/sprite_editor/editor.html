@@ -338,6 +338,8 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
     'triple_slash/1': 'triple_slash_1', 'triple_slash/2': 'triple_slash_2', 'triple_slash/3': 'triple_slash_3',
     'wall': 'charge_saber_air_101',
   };
+  // CreateWeaponSaber once Zero's first step ends. The rest on his first frame.
+  const TRAIL_AFTER_FIRST_STEP = ['dash', 'gale', 'ladder', 'slash_up', 'split_heaven', 'throw_blade', 'triple_slash/1', 'wall'];
   function partnerOf(dir) {
     const body = Object.keys(TRAILS).find(b => isTrail(dir) ? `dynamic/weapon/${TRAILS[b]}` === dir : `dynamic/zero/saber/${b}` === dir);
     if (!body) return '';
@@ -362,7 +364,8 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
   function partnerFrame(tick) {
     const p = S.partner;
     if (!p || tick == null) return null;
-    return frameAt(stepsOf(p.seq, p.frames, 0), isTrail(S.dir) ? tick + S.lag : tick - S.lag);
+    const version = p.seq && S.motion < p.seq.data.length ? S.motion : 0;
+    return frameAt(stepsOf(p.seq, p.frames, version), isTrail(S.dir) ? tick + S.lag : tick - S.lag);
   }
   // Current frame drawn by drawSelf. Trail goes over Zero, as in the game.
   function drawWithPartner(g, tick, z, drawSelf) {
@@ -380,8 +383,8 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
     if (dir) {
       const { seq, sheets, un } = await readSprite(dir);
       S.partner = { dir, seq, frames: un.frames, origin: un.origin, palette: sheets[0].palette };
-      const body = isTrail(S.dir) ? stepsOf(seq, un.frames, 0) : stepsOf(S.seq, S.frames, 0);
-      S.lag = lag ?? (body[0].duration < 254 ? body[0].duration : 0);
+      const body = isTrail(S.dir) ? dir : S.dir, first = isTrail(S.dir) ? stepsOf(seq, un.frames, 0)[0] : stepsOf(S.seq, S.frames, 0)[0];
+      S.lag = lag ?? (TRAIL_AFTER_FIRST_STEP.includes(body.slice('dynamic/zero/saber/'.length)) ? first.duration : 0);
     } else S.partner = null;
     const o = document.createElement('option'); o.value = ''; o.textContent = 'Nothing';
     $('partner').replaceChildren(o, ...S.list.filter(d => isTrail(d) !== isTrail(S.dir)).map(d => {
@@ -557,7 +560,7 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
     raf = requestAnimationFrame(tick);
   }
   $('play').addEventListener('click', () => { S.playing = !S.playing; $('play').textContent = S.playing ? 'Pause' : 'Play'; });
-  $('motion').addEventListener('change', e => { S.motion = +e.target.value; restartPreview(); });
+  $('motion').addEventListener('change', e => { S.motion = +e.target.value; renderBoard(); restartPreview(); });
   $('faceRight').addEventListener('change', () => S.showPreview && S.showPreview());
 
   // ---- Painting --------------------------------------------------------------------------------
