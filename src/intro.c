@@ -12,6 +12,7 @@
 #define INTRO_HOLD_COUNT 8
 #define INTRO_COORD_PAIRS 16
 #endif
+#include "ap.h"
 #include "game.h"
 #include "gfx.h"
 #include "global.h"
@@ -760,6 +761,9 @@ static void loadTitleScreen(struct Intro* _ UNUSED) {
     LoadPalette(&gPalette_TitleCiel, 0);
     LoadBgMap(USE_BG3, gBgMapOffsets, BG_TITLE_CIEL, 0, 0);
   }
+#if AP
+  ApLoadTitle();
+#endif
 }
 
 static void FUN_080ed07c(struct Intro* p) {

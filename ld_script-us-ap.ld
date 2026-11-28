@@ -113,6 +113,8 @@ SECTIONS {
 		src/ap_congrats.o (.rodata);
 		src/data/texts/ap_congrats.o (.rodata);
 		src/ap_logo32_data.o (.rodata);
+		src/ap_title.o (.text);
+		src/ap_title_data.o (.rodata);
 		src/ap_trap.o (.text);
 		src/data/texts/ap_trap.o (.rodata);
 		src/ap_pickup_marker.o (.text);
