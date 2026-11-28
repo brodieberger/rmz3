@@ -16,17 +16,22 @@ If it is already running, it just opens the page. On Windows, run it in WSL: the
 the Windows browser. `--sprites` points it at another checkout's `sprites/`. The page's Help
 button has these steps too.
 
-- **Pick** Zero's body under Zero, or a weapon under Weapons. The saber trail and the rod are
-  sprites of their own, drawn over Zero while he attacks (`sprites/dynamic/weapon/`, those at
-  VRAM tile 48).
-- **Drawn with it** shows Zero and his weapon together, as in the game, timed by both sequences.
-  H hides the partner to paint under it, **Edit it instead** swaps which one you paint. Pairs
-  come from the game's tables: `sSaberMotions` in `src/weapon/saber.c`, and `sMotions` in
-  `src/weapon/rod.c` by each rod attack's `rodID`. Versions pair by number. The weapon starts on
-  the body step from which their timings match (`weaponStart`): a step in for most saber attacks,
-  at once for triple slash 2 and 3, the charge slash, the rolling slash and every rod attack.
-  − and + shift it. The run slash is left unpaired: its trail starts wherever Zero is in his
-  run. The shield and the buster shots aren't paired.
+- **Pick** Zero's body under Zero, or a weapon under Weapons. The saber trail, the rod and the
+  guarding shield are sprites of their own, drawn over Zero while he attacks
+  (`sprites/dynamic/weapon/`, those at VRAM tile 48).
+- **Drawn with it** shows Zero and his weapon together, as in the game, timed by both sequences. H
+  hides the partner to paint under it, **Edit it instead** swaps which one you paint. Pairs come
+  from the game's tables: `sSaberMotions` in `src/weapon/saber.c`, and `sMotions` in
+  `src/weapon/rod.c` by each rod attack's `rodID`, `gShieldGuardMotions` in `src/weapon/shield.c`.
+  Walking, the game moves the shield by Zero's step (`sCoords`), and so does the editor. Versions
+  pair by number. The weapon starts on the body step from which their timings match
+  (`weaponStart`): a step in for most saber attacks, at once for triple slash 2 and 3, the charge
+  slash, the rolling slash and every rod attack. − and + shift it. Multi-phase attacks (split
+  heaven) pair each version with its partner's, and only the first carries the delay. Zero holds
+  his last frame once his animation ends, while a weapon is gone at its end, as in the game. The
+  run slash is left unpaired: its trail starts wherever Zero is in his run. Left unpaired because
+  they fly off: the thrown shield, buster shots, blizzard arrow and burst shot. `charge_saber_64`
+  is Omega Zero's. `unk_8e` is only reached from asm, unknown.
 - **Paint** with the pencil, eraser, fill and picker, in the sprite's 16 colours. Colour 0 is
   see-through. Right-click paints 0.
 - **Select** (M) moves part of a frame: drag a box, then drag inside it, or Shift + arrows. The

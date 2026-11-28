@@ -160,7 +160,7 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
         <button id="lagMore" aria-label="Weapon starts later">+</button>
       </div>
       <button id="swap">Edit it instead</button>
-      <p class="muted" style="margin:0;font-size:12px">The saber trail and the rod are sprites of their own, drawn over Zero while he attacks. Hide them to paint what's under them.</p>
+      <p class="muted" style="margin:0;font-size:12px">The saber trail, the rod and the shield are sprites of their own, drawn over Zero. Hide them to paint what's under them.</p>
     </div>
     <div class="box">
       <h2>Swap with another editor</h2>
@@ -221,7 +221,7 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
   <h2 id="helpTitle">How to use it</h2>
   <ol>
     <li><b>Pick an animation</b> in the list at the top left. Zero's body is under Zero. The blade trails his saber swings leave are separate sprites, under Weapons. Every frame is in the strip under the canvas.</li>
-    <li><b>Zero and his weapon</b> show together, as in the game: the saber trail with each saber attack, the rod with each rod attack. <b>Drawn with it</b> on the left picks the partner, H hides it so you can paint underneath, and <b>Edit it instead</b> swaps which one you're painting. Some weapons start a frame or two into Zero's attack: − and + shift it if the two don't line up.</li>
+    <li><b>Zero and his weapon</b> show together, as in the game: the saber trail with each saber attack, the rod with each rod attack, the shield while he guards. <b>Drawn with it</b> on the left picks the partner, H hides it so you can paint underneath, and <b>Edit it instead</b> swaps which one you're painting. Some weapons start a frame or two into Zero's attack: − and + shift it if the two don't line up.</li>
     <li><b>Paint</b> with the tools on the left in the sprite's 16 colours. Colour 0 is see-through, and right-click paints it. The preview on the right plays the animation as the game does.</li>
     <li><b>Move part of a frame</b> with Select: drag a box around it, then drag inside the box. What you move floats over the art under it until you drop it with Esc or another tool, so you can drag across other pixels without wiping them.</li>
     <li><b>Save</b> writes your frames into the decomp's <code>sprites</code> folder. Only the animation you changed is touched.</li>
@@ -332,6 +332,7 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
   const isWeapon = dir => dir.startsWith('dynamic/weapon/');
   // Saber: sSaberMotions in src/weapon/saber.c. Run slash left out, its trail starts anywhere in the run.
   // Rod: sMotions in src/weapon/rod.c, by each attack's rodID.
+  // Shield: gShieldGuardMotions in src/weapon/shield.c, guarding only. A thrown shield flies off.
   const WEAPONS = {
     'saber/air': 'saber_98', 'saber/air_rolling': 'saber_99', 'saber/charge': 'charge_saber_94',
     'saber/dash': 'saber_dash', 'saber/gale': 'gale_attack', 'saber/ladder': 'saber_102',
@@ -345,7 +346,11 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
     'rod/charge': 'unk_125', 'rod/charge_up': 'unk_126', 'rod/charge_down': 'unk_127',
     'rod/charge_air': 'unk_128', 'rod/charge_up_air': 'unk_129', 'rod/charge_down_air': 'unk_130',
     'rod/charge_wall': 'unk_131', 'rod/charge_ladder': 'unk_132',
+    'shield/shield': 'unk_108', 'shield/walk': 'unk_110', 'shield/air': 'unk_111',
+    'shield/wall': 'unk_113', 'shield/ladder': 'unk_115',
   };
+  // sCoords in src/weapon/shield.c: walking, the shield sits this far ahead of Zero, by his step.
+  const SHIELD_WALK = [[22, -20], [21, -20], [22, -21], [22, -19], [21, -19], [20, -19], [21, -20], [22, -21], [22, -19], [21, -19], [20, -19]];
   function partnerOf(dir) {
     const body = Object.keys(WEAPONS).find(b => isWeapon(dir) ? `dynamic/weapon/${WEAPONS[b]}` === dir : `dynamic/zero/${b}` === dir);
     if (!body) return '';
@@ -355,15 +360,33 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
   const stepsOf = (seq, frames, motion) => seq && seq.data[motion] && seq.data[motion].length ? seq.data[motion]
     : frames.map((_, i) => ({ frameIdx: i, duration: 8 })).concat({ frameIdx: 0, duration: 254 });
   // Duration 254 and 255 end the run from the start.
-  function firstTick(steps, frame) {
-    let t = 0;
-    for (const s of steps) { if (s.duration >= 254) return null; if (s.frameIdx === frame) return t; t += s.duration; }
+  function firstStep(steps, frame) {
+    for (let k = 0; k < steps.length && steps[k].duration < 254; k++) if (steps[k].frameIdx === frame) return k;
     return null;
   }
-  function frameAt(steps, t) {
+  function tickOf(steps, k) {
+    let t = 0;
+    for (let j = 0; j < k; j++) t += steps[j].duration;
+    return t;
+  }
+  const firstTick = (steps, frame) => { const k = firstStep(steps, frame); return k == null ? null : tickOf(steps, k); };
+  // Step playing at tick t. At the end, Zero holds his last step and a weapon is gone. 254 loops.
+  function stepAt(steps, t, hold) {
     if (t == null || t < 0) return null;
-    for (const s of steps) { if (s.duration >= 254) return null; if (t < s.duration) return s.frameIdx; t -= s.duration; }
-    return null;
+    for (let k = 0, jumps = 0; ;) {
+      const s = steps[k];
+      if (!s || s.duration === 255) return hold && k > 0 ? k - 1 : null;
+      if (s.duration === 254) { if (++jumps > 1000) return null; k = s.frameIdx; continue; }
+      if (t < s.duration) return k;
+      t -= s.duration; k++;
+    }
+  }
+  // The version that plays this frame, the one picked in the preview if it does.
+  function versionOf(frame) {
+    const has = v => firstStep(stepsOf(S.seq, S.frames, v), frame) != null;
+    if (has(S.motion)) return S.motion;
+    for (let v = 0; S.seq && v < S.seq.data.length; v++) if (has(v)) return v;
+    return S.motion;
   }
   // Weapon's durations match the body's from the step it starts on. Some end a step early.
   function weaponStart(body, weapon) {
@@ -374,23 +397,32 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
     return 0;
   }
 
-  // S.lag: ticks into Zero's attack that the weapon starts.
-  function partnerFrame(tick) {
+  // S.lag: ticks into Zero's attack that the weapon starts. Versions pair by number, a weapon's
+  // extra ones (split heaven's fire) wrap onto Zero's. Later versions are phases the game switches
+  // together, so the lag is only in Zero's first. -> [partner's steps, step], or null.
+  function partnerStep(tick, version) {
     const p = S.partner;
     if (!p || tick == null) return null;
-    const version = p.seq && S.motion < p.seq.data.length ? S.motion : 0;
-    return frameAt(stepsOf(p.seq, p.frames, version), isWeapon(S.dir) ? tick + S.lag : tick - S.lag);
+    const theirs = version % (p.seq ? p.seq.data.length : 1), body = isWeapon(S.dir) ? theirs : version;
+    const lag = body === 0 ? S.lag : 0, steps = stepsOf(p.seq, p.frames, theirs);
+    const k = stepAt(steps, isWeapon(S.dir) ? tick + lag : tick - lag, !isWeapon(p.dir));
+    return k == null ? null : [steps, k];
   }
-  // Current frame drawn by drawSelf. Weapon goes over Zero, as in the game.
-  function drawWithPartner(g, tick, z, drawSelf) {
-    const p = S.partner, f = $('partnerShown').checked ? partnerFrame(tick) : null;
-    const other = () => {
-      const im = p.frames[f];
-      g.drawImage(toImage(im, p.palette), (S.un.origin[0] - p.origin[0]) * z, (S.un.origin[1] - p.origin[1]) * z, im.w * z, im.h * z);
-    };
-    if (f != null && isWeapon(S.dir)) other();
+  // Current frame drawn by drawSelf. Weapon goes over Zero, as in the game. myStep: the current
+  // animation's step, which places the walking guard's shield.
+  function drawWithPartner(g, tick, version, myStep, z, drawSelf) {
+    const p = S.partner, at = $('partnerShown').checked ? partnerStep(tick, version) : null;
+    if (!at) { drawSelf(); return; }
+    const [steps, k] = at, im = p.frames[steps[k].frameIdx];
+    let dx = 0, dy = 0;
+    if ([S.dir, p.dir].includes('dynamic/zero/shield/walk')) {
+      const [sx, sy] = SHIELD_WALK[isWeapon(S.dir) ? k : myStep] || [0, 0];
+      dx = isWeapon(S.dir) ? sx : -sx; dy = isWeapon(S.dir) ? -sy : sy;
+    }
+    const other = () => g.drawImage(toImage(im, p.palette), (S.un.origin[0] + dx - p.origin[0]) * z, (S.un.origin[1] + dy - p.origin[1]) * z, im.w * z, im.h * z);
+    if (isWeapon(S.dir)) other();
     drawSelf();
-    if (f != null && !isWeapon(S.dir)) other();
+    if (!isWeapon(S.dir)) other();
   }
 
   async function setPartner(dir, lag) {
@@ -418,7 +450,7 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
   $('lagMore').addEventListener('click', () => { S.lag++; renderPartner(); renderBoard(); restartPreview(); });
   $('swap').addEventListener('click', async () => {
     if (anyDirty() && !confirm('You have unsaved changes in this animation. Switch anyway and lose them?')) return;
-    const back = S.dir, lag = S.lag, f = partnerFrame(firstTick(stepsOf(S.seq, S.frames, S.motion), S.cur));
+    const v = versionOf(S.cur), back = S.dir, lag = S.lag, at = partnerStep(firstTick(stepsOf(S.seq, S.frames, v), S.cur), v), f = at && at[0][at[1]].frameIdx;
     await load(S.partner.dir, f ?? 0);
     $('anim').value = S.dir;
     await setPartner(back, lag);
@@ -449,7 +481,8 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
     if ($('onion').checked && S.cur > 0) {
       g.globalAlpha = 0.28; g.drawImage(toImage(S.frames[S.cur - 1], S.palette), 0, 0, board.width, board.height); g.globalAlpha = 1;
     }
-    drawWithPartner(g, firstTick(stepsOf(S.seq, S.frames, S.motion), S.cur), z, () => g.drawImage(toImage(im, S.palette), 0, 0, board.width, board.height));
+    const v = versionOf(S.cur), mine = stepsOf(S.seq, S.frames, v), k = firstStep(mine, S.cur);
+    drawWithPartner(g, k == null ? null : tickOf(mine, k), v, k, z, () => g.drawImage(toImage(im, S.palette), 0, 0, board.width, board.height));
     if ($('grid').checked && z >= 6) {
       g.strokeStyle = 'rgba(128,128,140,0.25)'; g.lineWidth = 1; g.beginPath();
       for (let x = 1; x < im.w; x++) { g.moveTo(x * z + 0.5, 0); g.lineTo(x * z + 0.5, board.height); }
@@ -552,7 +585,7 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
       const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
       g.save();
       if ($('faceRight').checked) { g.translate(c.width, 0); g.scale(-1, 1); }
-      drawWithPartner(g, tick, scale, () => g.drawImage(toImage(im, S.palette), 0, 0, c.width, c.height));
+      drawWithPartner(g, tick, S.motion, k, scale, () => g.drawImage(toImage(im, S.palette), 0, 0, c.width, c.height));
       g.restore();
     };
     show();
