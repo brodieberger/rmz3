@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Paint Zero's sprites a frame at a time, and save them straight into the decomp.
+"""Paint Zero's sprites and saber trails a frame at a time, and save them straight into the decomp.
 
     tools/sprite_editor/start.sh                         # opens http://localhost:8766
     tools/sprite_editor/sprite_editor.py --sprites ~/rmz3/sprites
@@ -24,7 +24,7 @@ HERE = Path(__file__).resolve().parent
 DEFAULT_SPRITES = HERE.parents[1] / "sprites"
 
 # The only files a save may write.
-WRITABLE = re.compile(r"dynamic/zero/[\w/]+/(metasprite\.json|sheet/header\.inc|sheet/\d+\.png)|sprites\.mk")
+WRITABLE = re.compile(r"dynamic/(zero|weapon)/[\w/]+/(metasprite\.json|sheet/header\.inc|sheet/\d+\.png)|sprites\.mk")
 
 
 def inside(sprites, rel):
@@ -34,14 +34,19 @@ def inside(sprites, rel):
 
 
 def animations(sprites):
-    """Zero's animations, as paths under sprites/. The door's sheets are not plain tiles."""
+    """Zero's animations and saber trails (weapon sprites at VRAM tile 48), as paths under sprites/.
+    The door's sheets are not plain tiles."""
     out = []
-    for meta in sorted((sprites / "dynamic/zero").rglob("metasprite.json")):
+    metas = sorted((sprites / "dynamic/zero").rglob("metasprite.json")) + sorted((sprites / "dynamic/weapon").rglob("metasprite.json"))
+    for meta in metas:
         sheet = meta.parent / "sheet"
         header = sheet / "header.inc"
         if not (sheet / "0.png").exists() or not header.exists():
             continue
-        if any(int(n) % 32 for n in re.findall(r"\.4byte (\d+) \|", header.read_text())):
+        text = header.read_text()
+        if any(int(n) % 32 for n in re.findall(r"\.4byte (\d+) \|", text)):
+            continue
+        if "weapon" in meta.parts and "(48 << 22)" not in text:
             continue
         out.append(meta.parent.relative_to(sprites).as_posix())
     return out

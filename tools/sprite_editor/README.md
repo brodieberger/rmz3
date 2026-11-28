@@ -1,8 +1,9 @@
 # Zero Sprite Editor
 
-Paint Zero's animations from the rmz3 decomp a frame at a time, in the browser, and save them
-straight back into the decomp. Each frame is one whole picture. On save, the page cuts it into
-8x8 tiles and the game's hardware-sprite boxes, and rewrites the files the build reads.
+Paint Zero's animations and his saber trails from the rmz3 decomp a frame at a time, in the
+browser, and save them straight back into the decomp. Each frame is one whole picture. On save,
+the page cuts it into 8x8 tiles and the game's hardware-sprite boxes, and rewrites the files the
+build reads.
 
 Needs only Python 3. Nothing to install.
 
@@ -15,13 +16,20 @@ If it is already running, it just opens the page. On Windows, run it in WSL: the
 the Windows browser. `--sprites` points it at another checkout's `sprites/`. The page's Help
 button has these steps too.
 
-- **Paint** with the pencil, eraser, fill and picker, in Zero's 16 colours. Colour 0 is
+- **Pick** Zero's body under Zero, or a blade trail under Weapons. The trail is its own sprite,
+  drawn over Zero while he swings (`sprites/dynamic/weapon/`, those at VRAM tile 48).
+- **Drawn with it** shows the body and its trail together, as in the game, timed by both
+  sequences. H hides the partner to paint under it, **Edit it instead** swaps which one you
+  paint. The trail starts a frame or two into the swing (the body's first step, by default); −
+  and + shift it. Each saber animation's trail comes from the game's `sSaberMotions` table.
+- **Paint** with the pencil, eraser, fill and picker, in the sprite's 16 colours. Colour 0 is
   see-through. Right-click paints 0.
 - **Select** (M) moves part of a frame: drag a box, then drag inside it, or Shift + arrows. The
   moved pixels float over the art under them until Esc or another tool drops them. Delete clears
   the box.
 - **Shift + arrows** moves the whole frame a pixel. **Left/right** changes frame.
-- **Tile space** shows each sheet against its 48-tile limit as you paint. Past 48, Save is off
+- **Tile space** shows each sheet against its limit as you paint: 48 tiles for Zero (VRAM tiles
+  0..47), 96 for a weapon (48..143, before the cyber elves). Past it, Save is off
   and the sheet says which frames to trim. Moving one frame of a sheet costs tiles, because its
   art stops lining up with the frames it shares the sheet with.
 - **Save** writes only the animation you changed: its sheet PNGs, `metasprite.json`,

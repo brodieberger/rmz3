@@ -1,8 +1,8 @@
 ZERO SPRITE EDITOR - SETUP
 ==========================
 
-Redraw Zero's animations from Mega Man Zero 3 in your browser and build a
-playable USA or Japanese ROM with them. These steps are for Ubuntu, or WSL
+Redraw Zero's animations and saber trails from Mega Man Zero 3 in your
+browser and build a playable USA or Japanese ROM with them. These steps are for Ubuntu, or WSL
 on Windows (run everything inside WSL; the editor opens in your Windows
 browser).
 

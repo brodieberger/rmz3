@@ -134,7 +134,7 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
     <div class="box">
       <h2>Colours</h2>
       <div class="swatches" id="swatches"></div>
-      <p class="muted" style="margin:0;font-size:12px">Zero's 16 colours. 0 is see-through. Right-click paints 0.</p>
+      <p class="muted" style="margin:0;font-size:12px">This sprite's 16 colours. 0 is see-through. Right-click paints 0.</p>
     </div>
     <div class="box">
       <h2>View</h2>
@@ -149,6 +149,18 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
         <label><input type="checkbox" id="onion"> Previous frame, faint</label>
         <label><input type="checkbox" id="feet" checked> Zero's feet</label>
       </div>
+    </div>
+    <div class="box">
+      <h2 id="partnerTitle">Drawn with it</h2>
+      <select id="partner" aria-labelledby="partnerTitle"></select>
+      <div class="toggles"><label><input type="checkbox" id="partnerShown" checked> Show it <kbd>H</kbd></label></div>
+      <div class="row">
+        <button id="lagLess" aria-label="Trail starts sooner">−</button>
+        <span id="lagLabel" style="font-size:12px"></span>
+        <button id="lagMore" aria-label="Trail starts later">+</button>
+      </div>
+      <button id="swap">Edit it instead</button>
+      <p class="muted" style="margin:0;font-size:12px">The saber trail is its own sprite, drawn over Zero while he swings. Hide it to paint what's under it.</p>
     </div>
     <div class="box">
       <h2>Swap with another editor</h2>
@@ -196,6 +208,7 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
         <kbd>Shift + arrows</kbd><span>move the selection, or the whole frame, 1 pixel</span>
         <kbd>Delete</kbd><span>clear the selection</span>
         <kbd>Esc</kbd><span>drop the selection</span>
+        <kbd>H</kbd><span>hide or show the trail or body drawn with it</span>
         <kbd>+ −</kbd><span>zoom</span>
         <kbd>Ctrl Z / Y</kbd><span>undo, redo</span>
         <kbd>Ctrl S</kbd><span>save</span>
@@ -207,15 +220,16 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
 <dialog id="help" aria-labelledby="helpTitle">
   <h2 id="helpTitle">How to use it</h2>
   <ol>
-    <li><b>Pick an animation</b> in the list at the top left. Every frame is in the strip under the canvas.</li>
-    <li><b>Paint</b> with the tools on the left in Zero's 16 colours. Colour 0 is see-through, and right-click paints it. The preview on the right plays the animation as the game does.</li>
+    <li><b>Pick an animation</b> in the list at the top left. Zero's body is under Zero. The blade trails his saber swings leave are separate sprites, under Weapons. Every frame is in the strip under the canvas.</li>
+    <li><b>Body and trail</b> show together, as in the game. <b>Drawn with it</b> on the left picks the partner, H hides it so you can paint underneath, and <b>Edit it instead</b> swaps which one you're painting. The trail starts a few frames into Zero's swing: − and + shift it if the two don't line up.</li>
+    <li><b>Paint</b> with the tools on the left in the sprite's 16 colours. Colour 0 is see-through, and right-click paints it. The preview on the right plays the animation as the game does.</li>
     <li><b>Move part of a frame</b> with Select: drag a box around it, then drag inside the box. What you move floats over the art under it until you drop it with Esc or another tool, so you can drag across other pixels without wiping them.</li>
     <li><b>Save</b> writes your frames into the decomp's <code>sprites</code> folder. Only the animation you changed is touched.</li>
     <li><b>Build ROM</b>: pick USA or Japan beside it, then click. When it finishes, <b>Last build</b> on the right shows where the ROM is. Open that file in an emulator.</li>
   </ol>
   <h2>Limits</h2>
   <ul>
-    <li>Each sheet holds 48 tiles. <b>Tile space</b> shows how full each one is as you paint. Past 48, Save turns off until you trim.</li>
+    <li>Each sheet holds 48 tiles for Zero and 96 for a weapon. <b>Tile space</b> shows how full each one is as you paint. Past the limit, Save turns off until you trim.</li>
     <li>Art more than 127 pixels from Zero's feet can't be placed by the game.</li>
     <li>Teleport, Gale Attack, the smash, the two rod charges, buster-air and <code>unk_51</code> were packed tighter by Capcom than this editor packs, so redrawing them at full size runs out of tiles.</li>
   </ul>
@@ -232,7 +246,7 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const LIMIT = 48, MARGIN = 32, ZOOMS = [2, 3, 4, 6, 8, 10, 12, 16, 20];
+  const MARGIN = 32, ZOOMS = [2, 3, 4, 6, 8, 10, 12, 16, 20];
   const BOX_COLOURS = ['#ff5a5a', '#3fc46a', '#4c8dff', '#ffb020', '#d35cff', '#22c7c7', '#ff7ac8', '#9bd14b', '#ff8a3d', '#8f7bff'];
   const inflate = async z => new Uint8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
 
@@ -250,8 +264,12 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
   async function start() {
     const list = await (await get('animations.json')).json();
     S.spritesDir = list.sprites;
-    $('anim').replaceChildren(...list.animations.map(d => {
-      const o = document.createElement('option'); o.value = d; o.textContent = d.slice('dynamic/zero/'.length).replace(/_/g, ' '); return o;
+    $('anim').replaceChildren(...[['zero', 'Zero'], ['weapon', 'Weapons: saber trails and the like']].map(([folder, name]) => {
+      const g = document.createElement('optgroup'); g.label = name;
+      g.append(...list.animations.filter(d => d.split('/')[1] === folder).map(d => {
+        const o = document.createElement('option'); o.value = d; o.textContent = d.split('/').slice(2).join(' ').replace(/_/g, ' '); return o;
+      }));
+      return g;
     }));
     $('anim').value = list.animations.includes('dynamic/zero/idle') ? 'dynamic/zero/idle' : list.animations[0];
     const coreText = await (await get('core.js')).text();
@@ -262,16 +280,15 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
         postMessage({ id, data: r.data, sheets: r.sheets });
       };`], { type: 'text/javascript' })));
     S.worker.onmessage = e => packed(e.data);
+    S.list = list.animations;
     await load($('anim').value);
+    await setPartner(partnerOf(S.dir));
   }
 
-  async function load(dir, keepFrame) {
-    status('Loading…');
+  async function readSprite(dir) {
     const meta = JSON.parse(await (await get(`file/${dir}/metasprite.json`)).text());
     const seqRes = await fetch(`file/${dir}/sequence.json`);
     const seq = seqRes.ok ? JSON.parse(await seqRes.text()) : null;
-    const header = await (await get(`file/${dir}/sheet/header.inc`)).text();
-    const mk = await (await get('file/sprites.mk')).text();
     const sheets = [];
     for (let n = 0; ; n++) {
       const r = await fetch(`file/${dir}/sheet/${n}.png`);
@@ -279,10 +296,19 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
       const png = await Core.decodePNG(new Uint8Array(await r.arrayBuffer()), inflate);
       sheets.push({ w: png.width, h: png.height, px: png.pixels, palette: png.palette });
     }
+    return { meta, seq, sheets, un: Core.unpack(meta, sheets, MARGIN) };
+  }
+
+  async function load(dir, keepFrame) {
+    status('Loading…');
+    const { meta, seq, sheets, un } = await readSprite(dir);
+    const header = await (await get(`file/${dir}/sheet/header.inc`)).text();
+    const mk = await (await get('file/sprites.mk')).text();
     const built = sheets.map((s, n) => Core.builtTiles(mk, dir, n, (s.w / 8) * (s.h / 8)));
     const before = Core.headerSizes(header).map((b, n) => Math.min(b / 32, built[n] ?? 0));
-    const un = Core.unpack(meta, sheets, MARGIN);
-    Object.assign(S, { dir, meta, seq, header, mk, sheets, before, un, palette: sheets[0].palette,
+    // VRAM tiles: Zero 0..47, saber trails 48..143, cyber elves from 144.
+    const limit = header.includes('(48 << 22)') ? 96 : 48;
+    Object.assign(S, { dir, meta, seq, header, mk, sheets, before, un, limit, palette: sheets[0].palette,
       base: un.frames.map(clone), frames: un.frames.map(clone), packed: null, motion: 0 });
     S.undo = S.frames.map(() => []); S.redo = S.frames.map(() => []);
     S.cur = keepFrame !== undefined && keepFrame < S.frames.length ? keepFrame : 0;
@@ -295,9 +321,91 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
     status(`${S.frames.length} frames from ${S.spritesDir}/${dir}`);
   }
 
-  $('anim').addEventListener('change', e => {
+  $('anim').addEventListener('change', async e => {
     if (anyDirty() && !confirm('You have unsaved changes in this animation. Switch anyway and lose them?')) { e.target.value = S.dir; return; }
-    load(e.target.value);
+    await load(e.target.value);
+    await setPartner(partnerOf(S.dir));
+  });
+
+  // ---- Body and trail --------------------------------------------------------------------------
+
+  const isTrail = dir => dir.startsWith('dynamic/weapon/');
+  // sSaberMotions in src/weapon/saber.c
+  const TRAILS = {
+    'air': 'saber_98', 'air_rolling': 'saber_99', 'charge': 'charge_saber_94', 'dash': 'saber_dash',
+    'gale': 'gale_attack', 'ladder': 'saber_102', 'run/1': 'saber_walk', 'run/2': 'saber_walk',
+    'slash_up': 'slash_up', 'smash': 'saber_smash', 'split_heaven': 'split_heaven', 'throw_blade': 'throw_blade',
+    'triple_slash/1': 'triple_slash_1', 'triple_slash/2': 'triple_slash_2', 'triple_slash/3': 'triple_slash_3',
+    'wall': 'charge_saber_air_101',
+  };
+  function partnerOf(dir) {
+    const body = Object.keys(TRAILS).find(b => isTrail(dir) ? `dynamic/weapon/${TRAILS[b]}` === dir : `dynamic/zero/saber/${b}` === dir);
+    if (!body) return '';
+    return isTrail(dir) ? `dynamic/zero/saber/${body}` : `dynamic/weapon/${TRAILS[body]}`;
+  }
+
+  const stepsOf = (seq, frames, motion) => seq && seq.data[motion] && seq.data[motion].length ? seq.data[motion]
+    : frames.map((_, i) => ({ frameIdx: i, duration: 8 })).concat({ frameIdx: 0, duration: 254 });
+  // Duration 254 and 255 end the run from the start.
+  function firstTick(steps, frame) {
+    let t = 0;
+    for (const s of steps) { if (s.duration >= 254) return null; if (s.frameIdx === frame) return t; t += s.duration; }
+    return null;
+  }
+  function frameAt(steps, t) {
+    if (t == null || t < 0) return null;
+    for (const s of steps) { if (s.duration >= 254) return null; if (t < s.duration) return s.frameIdx; t -= s.duration; }
+    return null;
+  }
+
+  // S.lag: ticks into Zero's swing that the trail starts.
+  function partnerFrame(tick) {
+    const p = S.partner;
+    if (!p || tick == null) return null;
+    return frameAt(stepsOf(p.seq, p.frames, 0), isTrail(S.dir) ? tick + S.lag : tick - S.lag);
+  }
+  // Current frame drawn by drawSelf. Trail goes over Zero, as in the game.
+  function drawWithPartner(g, tick, z, drawSelf) {
+    const p = S.partner, f = $('partnerShown').checked ? partnerFrame(tick) : null;
+    const other = () => {
+      const im = p.frames[f];
+      g.drawImage(toImage(im, p.palette), (S.un.origin[0] - p.origin[0]) * z, (S.un.origin[1] - p.origin[1]) * z, im.w * z, im.h * z);
+    };
+    if (f != null && isTrail(S.dir)) other();
+    drawSelf();
+    if (f != null && !isTrail(S.dir)) other();
+  }
+
+  async function setPartner(dir, lag) {
+    if (dir) {
+      const { seq, sheets, un } = await readSprite(dir);
+      S.partner = { dir, seq, frames: un.frames, origin: un.origin, palette: sheets[0].palette };
+      const body = isTrail(S.dir) ? stepsOf(seq, un.frames, 0) : stepsOf(S.seq, S.frames, 0);
+      S.lag = lag ?? (body[0].duration < 254 ? body[0].duration : 0);
+    } else S.partner = null;
+    const o = document.createElement('option'); o.value = ''; o.textContent = 'Nothing';
+    $('partner').replaceChildren(o, ...S.list.filter(d => isTrail(d) !== isTrail(S.dir)).map(d => {
+      const o = document.createElement('option'); o.value = d; o.textContent = d.split('/').slice(2).join(' ').replace(/_/g, ' '); return o;
+    }));
+    $('partner').value = dir;
+    renderPartner(); renderBoard(); restartPreview();
+  }
+  function renderPartner() {
+    const on = !!S.partner;
+    for (const id of ['partnerShown', 'lagLess', 'lagMore', 'swap']) $(id).disabled = !on;
+    $('lagLabel').textContent = on ? `Trail starts ${S.lag} frame${S.lag === 1 ? '' : 's'} into Zero's swing` : '';
+  }
+  $('partner').addEventListener('change', e => setPartner(e.target.value));
+  $('partnerShown').addEventListener('change', () => { renderBoard(); S.showPreview(); });
+  $('lagLess').addEventListener('click', () => { S.lag--; renderPartner(); renderBoard(); restartPreview(); });
+  $('lagMore').addEventListener('click', () => { S.lag++; renderPartner(); renderBoard(); restartPreview(); });
+  $('swap').addEventListener('click', async () => {
+    if (anyDirty() && !confirm('You have unsaved changes in this animation. Switch anyway and lose them?')) return;
+    const back = S.dir, lag = S.lag, f = partnerFrame(firstTick(stepsOf(S.seq, S.frames, S.motion), S.cur));
+    await load(S.partner.dir, f ?? 0);
+    $('anim').value = S.dir;
+    await setPartner(back, lag);
+    select(S.cur);
   });
   addEventListener('beforeunload', e => { if (S.frames && anyDirty()) e.preventDefault(); });
 
@@ -324,7 +432,7 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
     if ($('onion').checked && S.cur > 0) {
       g.globalAlpha = 0.28; g.drawImage(toImage(S.frames[S.cur - 1], S.palette), 0, 0, board.width, board.height); g.globalAlpha = 1;
     }
-    g.drawImage(toImage(im, S.palette), 0, 0, board.width, board.height);
+    drawWithPartner(g, firstTick(stepsOf(S.seq, S.frames, S.motion), S.cur), z, () => g.drawImage(toImage(im, S.palette), 0, 0, board.width, board.height));
     if ($('grid').checked && z >= 6) {
       g.strokeStyle = 'rgba(128,128,140,0.25)'; g.lineWidth = 1; g.beginPath();
       for (let x = 1; x < im.w; x++) { g.moveTo(x * z + 0.5, 0); g.lineTo(x * z + 0.5, board.height); }
@@ -393,18 +501,18 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
   function renderSheets() {
     $('sheets').replaceChildren(...S.sheets.map((sh, n) => {
       const after = S.packed && S.packed.sheets[n] ? S.packed.sheets[n].length : S.before[n];
-      const level = after > LIMIT ? 'over' : after > LIMIT - 4 ? 'near' : 'ok';
+      const level = after > S.limit ? 'over' : after > S.limit - 4 ? 'near' : 'ok';
       const m = document.createElement('div'); m.className = 'meter'; m.dataset.level = level;
       const head = document.createElement('div'); head.className = 'head';
       const l = document.createElement('b'); l.textContent = `Sheet ${n}`;
-      const r = document.createElement('span'); r.textContent = after !== S.before[n] ? `${S.before[n]} → ${after} of ${LIMIT}` : `${after} of ${LIMIT}`;
+      const r = document.createElement('span'); r.textContent = after !== S.before[n] ? `${S.before[n]} → ${after} of ${S.limit}` : `${after} of ${S.limit}`;
       head.append(l, r);
       const track = document.createElement('div'); track.className = 'track';
-      const fill = document.createElement('div'); fill.className = 'fill'; fill.style.width = `${Math.min(100, after / LIMIT * 100)}%`;
+      const fill = document.createElement('div'); fill.className = 'fill'; fill.style.width = `${Math.min(100, after / S.limit * 100)}%`;
       track.append(fill);
       const frames = S.un.sheets.map((s, i) => s === n ? i : null).filter(i => i !== null);
       const note = document.createElement('div'); note.className = 'note';
-      note.textContent = level === 'over' ? `${after - LIMIT} tiles too many. Frames ${frames.join(', ')} share this sheet: reuse more of the same pixels between them, or trim the art.` : `Frames ${frames.join(', ')}`;
+      note.textContent = level === 'over' ? `${after - S.limit} tiles too many. Frames ${frames.join(', ')} share this sheet: reuse more of the same pixels between them, or trim the art.` : `Frames ${frames.join(', ')}`;
       m.append(head, track, note);
       return m;
     }));
@@ -416,17 +524,18 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
   function restartPreview() {
     cancelAnimationFrame(raf);
     // Duration 255: end, hold last frame. 254: jump to step frameIdx.
-    const steps = S.seq && S.seq.data[S.motion] && S.seq.data[S.motion].length ? S.seq.data[S.motion]
-      : S.frames.map((_, i) => ({ frameIdx: i, duration: 8 })).concat({ frameIdx: 0, duration: 254 });
+    const steps = stepsOf(S.seq, S.frames, S.motion);
     let k = 0, ticks = 0, held = false, last = performance.now();
     const c = $('preview'), scale = 3;
     const show = () => {
       const im = S.frames[steps[k].frameIdx]; if (!im) return;
+      let tick = 0;
+      for (let j = 0; j < k; j++) tick += steps[j].duration;
       c.width = im.w * scale; c.height = im.h * scale;
       const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
       g.save();
       if ($('faceRight').checked) { g.translate(c.width, 0); g.scale(-1, 1); }
-      g.drawImage(toImage(im, S.palette), 0, 0, c.width, c.height);
+      drawWithPartner(g, tick, scale, () => g.drawImage(toImage(im, S.palette), 0, 0, c.width, c.height));
       g.restore();
     };
     show();
@@ -625,6 +734,7 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
     if (k === 'escape' && S.sel) { S.sel = null; renderBoard(); return; }
     if (k === 'arrowleft' || k === ',') { e.preventDefault(); select(S.cur - 1); return; }
     if (k === 'arrowright' || k === '.') { e.preventDefault(); select(S.cur + 1); return; }
+    if (k === 'h' && S.partner) { $('partnerShown').checked = !$('partnerShown').checked; renderBoard(); S.showPreview(); return; }
     const tools = { b: 'pencil', e: 'eraser', g: 'fill', i: 'pick', m: 'select' };
     if (tools[k]) { S.tool = tools[k]; refresh(); renderBoard(); return; }
     if (k === '+' || k === '=') setZoom(1);
@@ -692,7 +802,7 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
     $('redo').disabled = !S.redo[S.cur] || !S.redo[S.cur].length;
     $('revertFrame').disabled = !dirty(S.cur);
     $('revertAll').disabled = !anyDirty();
-    const over = S.packed && S.packed.sheets.some(t => t && t.length > LIMIT);
+    const over = S.packed && S.packed.sheets.some(t => t && t.length > S.limit);
     const far = S.packed && S.packed.data.some(f => f.subsprites.some(s => s.x < -128 || s.x > 127 || s.y < -128 || s.y > 127));
     $('save').disabled = !anyDirty() || S.packing || !S.packed || over || far;
     $('build').disabled = anyDirty() || S.building;
