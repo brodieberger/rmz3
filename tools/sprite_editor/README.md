@@ -16,13 +16,17 @@ If it is already running, it just opens the page. On Windows, run it in WSL: the
 the Windows browser. `--sprites` points it at another checkout's `sprites/`. The page's Help
 button has these steps too.
 
-- **Pick** Zero's body under Zero, or a blade trail under Weapons. The trail is its own sprite,
-  drawn over Zero while he swings (`sprites/dynamic/weapon/`, those at VRAM tile 48).
-- **Drawn with it** shows the body and its trail together, as in the game, timed by both
-  sequences. H hides the partner to paint under it, **Edit it instead** swaps which one you
-  paint. Some attacks start the trail on Zero's first frame, others once his first step ends
-  (`TRAIL_AFTER_FIRST_STEP`, from each attack's `CreateWeaponSaber` call); − and + shift it.
-  Each saber animation's trail comes from the game's `sSaberMotions` table.
+- **Pick** Zero's body under Zero, or a weapon under Weapons. The saber trail and the rod are
+  sprites of their own, drawn over Zero while he attacks (`sprites/dynamic/weapon/`, those at
+  VRAM tile 48).
+- **Drawn with it** shows Zero and his weapon together, as in the game, timed by both sequences.
+  H hides the partner to paint under it, **Edit it instead** swaps which one you paint. Pairs
+  come from the game's tables: `sSaberMotions` in `src/weapon/saber.c`, and `sMotions` in
+  `src/weapon/rod.c` by each rod attack's `rodID`. Versions pair by number. The weapon starts on
+  the body step from which their timings match (`weaponStart`): a step in for most saber attacks,
+  at once for triple slash 2 and 3, the charge slash, the rolling slash and every rod attack.
+  − and + shift it. The run slash is left unpaired: its trail starts wherever Zero is in his
+  run. The shield and the buster shots aren't paired.
 - **Paint** with the pencil, eraser, fill and picker, in the sprite's 16 colours. Colour 0 is
   see-through. Right-click paints 0.
 - **Select** (M) moves part of a frame: drag a box, then drag inside it, or Shift + arrows. The

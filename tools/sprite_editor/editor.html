@@ -155,12 +155,12 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
       <select id="partner" aria-labelledby="partnerTitle"></select>
       <div class="toggles"><label><input type="checkbox" id="partnerShown" checked> Show it <kbd>H</kbd></label></div>
       <div class="row">
-        <button id="lagLess" aria-label="Trail starts sooner">−</button>
+        <button id="lagLess" aria-label="Weapon starts sooner">−</button>
         <span id="lagLabel" style="font-size:12px"></span>
-        <button id="lagMore" aria-label="Trail starts later">+</button>
+        <button id="lagMore" aria-label="Weapon starts later">+</button>
       </div>
       <button id="swap">Edit it instead</button>
-      <p class="muted" style="margin:0;font-size:12px">The saber trail is its own sprite, drawn over Zero while he swings. Hide it to paint what's under it.</p>
+      <p class="muted" style="margin:0;font-size:12px">The saber trail and the rod are sprites of their own, drawn over Zero while he attacks. Hide them to paint what's under them.</p>
     </div>
     <div class="box">
       <h2>Swap with another editor</h2>
@@ -208,7 +208,7 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
         <kbd>Shift + arrows</kbd><span>move the selection, or the whole frame, 1 pixel</span>
         <kbd>Delete</kbd><span>clear the selection</span>
         <kbd>Esc</kbd><span>drop the selection</span>
-        <kbd>H</kbd><span>hide or show the trail or body drawn with it</span>
+        <kbd>H</kbd><span>hide or show the weapon or body drawn with it</span>
         <kbd>+ −</kbd><span>zoom</span>
         <kbd>Ctrl Z / Y</kbd><span>undo, redo</span>
         <kbd>Ctrl S</kbd><span>save</span>
@@ -221,7 +221,7 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
   <h2 id="helpTitle">How to use it</h2>
   <ol>
     <li><b>Pick an animation</b> in the list at the top left. Zero's body is under Zero. The blade trails his saber swings leave are separate sprites, under Weapons. Every frame is in the strip under the canvas.</li>
-    <li><b>Body and trail</b> show together, as in the game. <b>Drawn with it</b> on the left picks the partner, H hides it so you can paint underneath, and <b>Edit it instead</b> swaps which one you're painting. The trail starts a few frames into Zero's swing: − and + shift it if the two don't line up.</li>
+    <li><b>Zero and his weapon</b> show together, as in the game: the saber trail with each saber attack, the rod with each rod attack. <b>Drawn with it</b> on the left picks the partner, H hides it so you can paint underneath, and <b>Edit it instead</b> swaps which one you're painting. Some weapons start a frame or two into Zero's attack: − and + shift it if the two don't line up.</li>
     <li><b>Paint</b> with the tools on the left in the sprite's 16 colours. Colour 0 is see-through, and right-click paints it. The preview on the right plays the animation as the game does.</li>
     <li><b>Move part of a frame</b> with Select: drag a box around it, then drag inside the box. What you move floats over the art under it until you drop it with Esc or another tool, so you can drag across other pixels without wiping them.</li>
     <li><b>Save</b> writes your frames into the decomp's <code>sprites</code> folder. Only the animation you changed is touched.</li>
@@ -327,23 +327,29 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
     await setPartner(partnerOf(S.dir));
   });
 
-  // ---- Body and trail --------------------------------------------------------------------------
+  // ---- Body and weapon -------------------------------------------------------------------------
 
-  const isTrail = dir => dir.startsWith('dynamic/weapon/');
-  // sSaberMotions in src/weapon/saber.c
-  const TRAILS = {
-    'air': 'saber_98', 'air_rolling': 'saber_99', 'charge': 'charge_saber_94', 'dash': 'saber_dash',
-    'gale': 'gale_attack', 'ladder': 'saber_102', 'run/1': 'saber_walk', 'run/2': 'saber_walk',
-    'slash_up': 'slash_up', 'smash': 'saber_smash', 'split_heaven': 'split_heaven', 'throw_blade': 'throw_blade',
-    'triple_slash/1': 'triple_slash_1', 'triple_slash/2': 'triple_slash_2', 'triple_slash/3': 'triple_slash_3',
-    'wall': 'charge_saber_air_101',
+  const isWeapon = dir => dir.startsWith('dynamic/weapon/');
+  // Saber: sSaberMotions in src/weapon/saber.c. Run slash left out, its trail starts anywhere in the run.
+  // Rod: sMotions in src/weapon/rod.c, by each attack's rodID.
+  const WEAPONS = {
+    'saber/air': 'saber_98', 'saber/air_rolling': 'saber_99', 'saber/charge': 'charge_saber_94',
+    'saber/dash': 'saber_dash', 'saber/gale': 'gale_attack', 'saber/ladder': 'saber_102',
+    'saber/slash_up': 'slash_up', 'saber/smash': 'saber_smash', 'saber/split_heaven': 'split_heaven',
+    'saber/throw_blade': 'throw_blade', 'saber/triple_slash/1': 'triple_slash_1',
+    'saber/triple_slash/2': 'triple_slash_2', 'saber/triple_slash/3': 'triple_slash_3',
+    'saber/wall': 'charge_saber_air_101',
+    'rod/rod': 'unk_117', 'rod/up': 'unk_118', 'rod/down': 'unk_119',
+    'rod/air': 'unk_120', 'rod/up_air': 'unk_121', 'rod/down_air': 'unk_122',
+    'rod/wall': 'unk_123', 'rod/ladder': 'unk_124',
+    'rod/charge': 'unk_125', 'rod/charge_up': 'unk_126', 'rod/charge_down': 'unk_127',
+    'rod/charge_air': 'unk_128', 'rod/charge_up_air': 'unk_129', 'rod/charge_down_air': 'unk_130',
+    'rod/charge_wall': 'unk_131', 'rod/charge_ladder': 'unk_132',
   };
-  // CreateWeaponSaber once Zero's first step ends. The rest on his first frame.
-  const TRAIL_AFTER_FIRST_STEP = ['dash', 'gale', 'ladder', 'slash_up', 'split_heaven', 'throw_blade', 'triple_slash/1', 'wall'];
   function partnerOf(dir) {
-    const body = Object.keys(TRAILS).find(b => isTrail(dir) ? `dynamic/weapon/${TRAILS[b]}` === dir : `dynamic/zero/saber/${b}` === dir);
+    const body = Object.keys(WEAPONS).find(b => isWeapon(dir) ? `dynamic/weapon/${WEAPONS[b]}` === dir : `dynamic/zero/${b}` === dir);
     if (!body) return '';
-    return isTrail(dir) ? `dynamic/zero/saber/${body}` : `dynamic/weapon/${TRAILS[body]}`;
+    return isWeapon(dir) ? `dynamic/zero/${body}` : `dynamic/weapon/${WEAPONS[body]}`;
   }
 
   const stepsOf = (seq, frames, motion) => seq && seq.data[motion] && seq.data[motion].length ? seq.data[motion]
@@ -359,35 +365,43 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
     for (const s of steps) { if (s.duration >= 254) return null; if (t < s.duration) return s.frameIdx; t -= s.duration; }
     return null;
   }
+  // Weapon's durations match the body's from the step it starts on. Some end a step early.
+  function weaponStart(body, weapon) {
+    const durations = steps => { const out = []; for (const s of steps) { if (s.duration >= 254) break; out.push(s.duration); } return out; };
+    const b = durations(body), all = durations(weapon);
+    for (const t of [all, all.slice(0, -1)])
+      for (let s = 0; s < b.length; s++) if (t.every((d, i) => b[s + i] === d)) return b.slice(0, s).reduce((a, d) => a + d, 0);
+    return 0;
+  }
 
-  // S.lag: ticks into Zero's swing that the trail starts.
+  // S.lag: ticks into Zero's attack that the weapon starts.
   function partnerFrame(tick) {
     const p = S.partner;
     if (!p || tick == null) return null;
     const version = p.seq && S.motion < p.seq.data.length ? S.motion : 0;
-    return frameAt(stepsOf(p.seq, p.frames, version), isTrail(S.dir) ? tick + S.lag : tick - S.lag);
+    return frameAt(stepsOf(p.seq, p.frames, version), isWeapon(S.dir) ? tick + S.lag : tick - S.lag);
   }
-  // Current frame drawn by drawSelf. Trail goes over Zero, as in the game.
+  // Current frame drawn by drawSelf. Weapon goes over Zero, as in the game.
   function drawWithPartner(g, tick, z, drawSelf) {
     const p = S.partner, f = $('partnerShown').checked ? partnerFrame(tick) : null;
     const other = () => {
       const im = p.frames[f];
       g.drawImage(toImage(im, p.palette), (S.un.origin[0] - p.origin[0]) * z, (S.un.origin[1] - p.origin[1]) * z, im.w * z, im.h * z);
     };
-    if (f != null && isTrail(S.dir)) other();
+    if (f != null && isWeapon(S.dir)) other();
     drawSelf();
-    if (f != null && !isTrail(S.dir)) other();
+    if (f != null && !isWeapon(S.dir)) other();
   }
 
   async function setPartner(dir, lag) {
     if (dir) {
       const { seq, sheets, un } = await readSprite(dir);
       S.partner = { dir, seq, frames: un.frames, origin: un.origin, palette: sheets[0].palette };
-      const body = isTrail(S.dir) ? dir : S.dir, first = isTrail(S.dir) ? stepsOf(seq, un.frames, 0)[0] : stepsOf(S.seq, S.frames, 0)[0];
-      S.lag = lag ?? (TRAIL_AFTER_FIRST_STEP.includes(body.slice('dynamic/zero/saber/'.length)) ? first.duration : 0);
+      const mine = stepsOf(S.seq, S.frames, 0), theirs = stepsOf(seq, un.frames, 0);
+      S.lag = lag ?? (isWeapon(S.dir) ? weaponStart(theirs, mine) : weaponStart(mine, theirs));
     } else S.partner = null;
     const o = document.createElement('option'); o.value = ''; o.textContent = 'Nothing';
-    $('partner').replaceChildren(o, ...S.list.filter(d => isTrail(d) !== isTrail(S.dir)).map(d => {
+    $('partner').replaceChildren(o, ...S.list.filter(d => isWeapon(d) !== isWeapon(S.dir)).map(d => {
       const o = document.createElement('option'); o.value = d; o.textContent = d.split('/').slice(2).join(' ').replace(/_/g, ' '); return o;
     }));
     $('partner').value = dir;
@@ -396,7 +410,7 @@ dialog code { font: 12px var(--font-mono); background: var(--bg); border: 1px so
   function renderPartner() {
     const on = !!S.partner;
     for (const id of ['partnerShown', 'lagLess', 'lagMore', 'swap']) $(id).disabled = !on;
-    $('lagLabel').textContent = on ? `Trail starts ${S.lag} frame${S.lag === 1 ? '' : 's'} into Zero's swing` : '';
+    $('lagLabel').textContent = on ? `Weapon starts ${S.lag} frame${S.lag === 1 ? '' : 's'} into Zero's attack` : '';
   }
   $('partner').addEventListener('change', e => setPartner(e.target.value));
   $('partnerShown').addEventListener('change', () => { renderBoard(); S.showPreview(); });
