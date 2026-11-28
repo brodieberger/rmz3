@@ -30,6 +30,8 @@ SECTIONS {
 		src/ap_z2_chain.o (ewram_data);
       src/ap_z2_kuwagust.o (ewram_data);
       src/ap_import_elf.o (ewram_data);
+      src/ap_result.o (ewram_data);
+      src/ap_congrats.o (ewram_data);
       src/ap_sheets.o (ewram_data);
       src/ap_save.o (ewram_data);
       __ap_ewram_end = .;
@@ -105,6 +107,12 @@ SECTIONS {
 		src/data/texts/ap_disk.o (.rodata);
 		src/ap_stage_select.o (.text);
 		src/ap_stage_select.o (.rodata);
+		src/ap_result.o (.text);
+		src/ap_result.o (.rodata);
+		src/ap_congrats.o (.text);
+		src/ap_congrats.o (.rodata);
+		src/data/texts/ap_congrats.o (.rodata);
+		src/ap_logo32_data.o (.rodata);
 		src/ap_trap.o (.text);
 		src/data/texts/ap_trap.o (.rodata);
 		src/ap_pickup_marker.o (.text);

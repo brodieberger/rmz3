@@ -60,12 +60,16 @@ void ResultScreen_Init(struct ResultState* p) {
   gWindowRegBuffer.winin[2] = 0xFF;
   gBlendRegBuffer.bldclt = 0;
   LOAD_STATIC_GRAPHIC(SM014_CHIPICON);
+#if AP
+  ApResultTallyInit();
+#else
   LOAD_STATIC_GRAPHIC(SM127_DISABLED_DISK);
   c.y = PIXEL(114);
   for (i = 0; i < gStageDiskManager.stageDiskCount; i++) {
     c.x = i * PIXEL(16) + PIXEL(48);
     CreateDiskIcon(&c, gStageDiskManager.stageDiskIDs[i], 0);
   }
+#endif
   p->mode[0] = p->mode[1] = p->mode[2] = p->mode[3] = 0;
   p->frame = p->unk_06 = p->unk_08 = p->unk_0a = 0;
   p->unk_0c = 0;
@@ -195,6 +199,11 @@ NON_MATCH_AP bool32 ResultScreen_Update(struct ResultState* p) {
       break;
     }
   }
+#if AP
+  if (p->mode[0] >= 2 && p->mode[0] <= 5) {
+    ApResultTallyPrint();
+  }
+#endif
   ResultScreen_UpdateAndRenderWidget();
   return TRUE;
 #else
@@ -1130,6 +1139,7 @@ NON_MATCH_AP static bool32 FUN_080248f0(struct ResultState* p) {
 
   text = 0;
   p->frame = p->unk_06;
+#if !AP
   if (gStageDiskManager.stageDiskCount != 0) {
     if (gJoypad[0].field3_0x6 & DPAD_LEFT) {
       p->unk_06 = (p->unk_06 != 0) ? p->unk_06 - 1 : gStageDiskManager.stageDiskCount;
@@ -1139,6 +1149,7 @@ NON_MATCH_AP static bool32 FUN_080248f0(struct ResultState* p) {
       if (p->unk_06 > gStageDiskManager.stageDiskCount) p->unk_06 = 0;
     }
   }
+#endif
   if (p->frame != p->unk_06) PlaySound(SE_CURSOR);
 
   if (p->unk_06 != 0) {

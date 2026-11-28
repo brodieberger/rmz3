@@ -1,6 +1,5 @@
 #include "ap.h"
 
-#include "ap_disk_stage.h"
 #include "ap_icon.h"
 #include "constants/armor.h"
 #include "element.h"
@@ -38,9 +37,6 @@ EWRAM_DATA static u8 sApRerunRequest = 0;
 EWRAM_DATA static u8 sApRerunStage = 0;
 
 /* Weapon Stars on pause screen */
-#define AP_CHAR_STAR_FULL 0xE6
-#define AP_CHAR_STAR_EMPTY 0xE7
-#define AP_CHAR_END 0xFF
 #define AP_STARS_Y 0x12
 #define AP_STARS_RIGHT_X 28
 #define AP_WEAPON_CHAIN_LONGEST 7
@@ -224,6 +220,22 @@ bool32 ApServerChecked(u16 locationID) {
   return (gAp.serverChecked[locationID >> 3] & (1 << (locationID & 7))) != 0;
 }
 
+/* Sent by this game, or on the server's record */
+bool32 ApLocationFound(u16 locationID) {
+  return (gAp.checkedLocations[locationID >> 3] & (1 << (locationID & 7))) || ApServerChecked(locationID);
+}
+
+char_t* ApPutNumber(char_t* p, u8 n) {
+  if (n >= 100) {
+    *p++ = (char_t)(AP_CHAR_ZERO + (n / 100));
+  }
+  if (n >= 10) {
+    *p++ = (char_t)(AP_CHAR_ZERO + ((n / 10) % 10));
+  }
+  *p++ = (char_t)(AP_CHAR_ZERO + (n % 10));
+  return p;
+}
+
 /* Returns TRUE when SystemSavedata changed and has to be saved. */
 static bool32 ApGrantEReader(u16 apItemID) {
   if (apItemID >= AP_ITEM_EREADER_BIT_FIRST && apItemID <= AP_ITEM_EREADER_BIT_LAST) {
@@ -348,6 +360,16 @@ static const struct ApStageClear sApImportClears[AP_IMPORT_COUNT] = {
     {624, 0, 625},  // Z2 Temple of Wind
     {640, 390, 641},  // Z2 Yggdrasil, and Proto Form
 };
+
+/* The clear check for a stage, 0 if it has none */
+u16 ApStageClearLocation(u8 stageID) {
+  return (stageID == STAGE_NONE) ? sApImportClears[gApImportSelected].clear : sApStageClears[stageID].clear;
+}
+
+/* The rank check for a stage, 0 if it has none */
+u16 ApStageRankLocation(u8 stageID) {
+  return (stageID == STAGE_NONE) ? sApImportClears[gApImportSelected].rank : sApStageClears[stageID].rank;
+}
 
 u8 ApImportZ2Stage(u8 import) { return (sApImportClears[import].clear - AP_LOC_IMPORT_FIRST) / 16; }
 
@@ -551,7 +573,7 @@ void ApEndRun(struct GameState* g) {
   }
 
   if (missionRun && bossDied && ((g->save).stageID == AP_STAGE_FINAL)) {
-    SetGameMode(g, GAMEMODE(MAINGAME, UNLOCK_MINIGAME, 0, 0));
+    SetGameMode(g, GAMEMODE(MAINGAME, AP_GAME_SCENE_CONGRATS, 0, 0));
     return;
   }
 
@@ -838,11 +860,6 @@ static u8 ApSunkenMask(u16 diskNo) {
   return 0;
 }
 
-static bool8 ApSunkenDiskFound(u16 diskNo) {
-  u8 mask = ApSunkenMask(diskNo);
-  return (mask != 0) && ((gGameState.save.unused_240[AP_SUNKEN_BYTE] & mask) != 0);
-}
-
 /*
   How many AP disks the player owns. Checked through only the lower nibble of savedDisk.
 */
@@ -860,34 +877,6 @@ static u16 ApCountDisks(void) {
     }
   }
   return count;
-}
-
-/*
-  How many of a stage's disks have been found, over how many it holds.
-
-  The Sunken Library's four data files are counted out of AP's own record, since the stage wipes
-  them from save.disk every time it is entered.
-*/
-u8 ApDisksInStage(u8 stageID) {
-  const u8* disks = gGameState.save.disk;
-  u8 count = 0;
-  u16 disk;
-
-  for (disk = 0; disk < ARRAY_COUNT(sApDiskStage); disk++) {
-    if (sApDiskStage[disk] == stageID) {
-      if ((disks[disk >> 2] & (1 << (disk & 3))) || ApSunkenDiskFound((u16)(disk + 1))) {
-        count++;
-      }
-    }
-  }
-  return count;
-}
-
-u8 ApDiskTotalInStage(u8 stageID) {
-  if (stageID >= ARRAY_COUNT(sApDiskTotal)) {
-    return 0;
-  }
-  return sApDiskTotal[stageID];
 }
 
 static u16 ApSavedApplied(void) {
@@ -1683,6 +1672,9 @@ void ApOnZeroDied(void) {
     return;
   }
   gAp.deathCount++;
+  if (gApSavedata.deaths != 0xFFFF) {
+    gApSavedata.deaths++;
+  }
 }
 
 void ApMarkStageCleared(void) {

@@ -17,9 +17,16 @@ extern const WidgetRoutine gDiskIconRoutine;
 extern const WidgetRoutine gElfIconRoutine;
 extern const WidgetRoutine gDiskModalBorderRoutine;
 extern const WidgetRoutine gMenuComp13Routine;
+#if AP
+extern const WidgetRoutine gApTallyIconRoutine;
+#endif
 
 // clang-format off
+#if AP
+const WidgetRoutine *const gWidgetFnTable[15] = {
+#else
 const WidgetRoutine *const gWidgetFnTable[14] = {
+#endif
   [0]  = &gMenuWeaponIconRoutine,
   [1]  = &gMenuComp1Routine,
   [2]  = &gSquareCursorRoutine,
@@ -34,6 +41,9 @@ const WidgetRoutine *const gWidgetFnTable[14] = {
   [11] = &gElfIconRoutine,
   [12] = &gDiskModalBorderRoutine,
   [13] = &gMenuComp13Routine,
+#if AP
+  [AP_WIDGET_TALLY_ICON] = &gApTallyIconRoutine,
+#endif
 };
 // clang-format on
 

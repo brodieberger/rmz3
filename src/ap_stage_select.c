@@ -85,22 +85,21 @@ static u8 ApSelectImportOf(s16 mission) {
 #define ApSelectPageOf(g) ((g)->unk_006)
 
 /* from charmap-us.txt. Letters are 'A' = 0x0B upwards. */
-#define AP_CHAR_ZERO 0x01
 #define AP_CHAR_SPACE 0x00
-#define AP_CHAR_SLASH 0xD8
-#define AP_CHAR_DASH 0xD6
-#define AP_CHAR_END 0xFF
 
 #define AP_SELECT_LABEL_X 2
 #define AP_SELECT_NAME_X 9
 #define AP_SELECT_DISKS_X 9
-#define AP_SELECT_STATUS_X 20
 #define AP_SELECT_RANK_X 16
 #define AP_SELECT_CLEARS_X 10
 
 #define AP_SELECT_NAME_Y 13
 #define AP_SELECT_DISKS_Y 15
 #define AP_SELECT_RANK_Y 17
+#define AP_SELECT_TALL_Y 11  // the box two rows taller
+#define AP_SELECT_HELD_X 14
+#define AP_SELECT_TALLY_LABEL_X 16
+#define AP_SELECT_TALLY_X 24
 
 /* RANK_F to RANK_S */
 #define AP_SELECT_RANK_COUNT 7
@@ -108,18 +107,28 @@ static u8 ApSelectImportOf(s16 mission) {
 extern const char_t gApSelectStageLabel[];
 extern const char_t gApSelectDisksLabel[];
 extern const char_t gApSelectElvesLabel[];
+extern const char_t gApSelectItemsLabel[];
+extern const char_t gApSelectLivesLabel[];
+extern const char_t gApSelectBossesLabel[];
 extern const char_t gApSelectRankLabel[];
+extern const char_t gApSelectUnplayed[];
 extern const char_t gApSelectClearsLabel[];
-extern const char_t gApSelectLocked[];
-extern const char_t gApSelectOpen[];
-extern const char_t gApSelectCleared[];
+extern const char_t gApSelectHeldLabel[];
+extern const char_t* const gApSelectInfoLines[4];
 extern const char_t gApSelectRankLetters[];
 
 /*
   PrintString pointer
 */
-EWRAM_DATA static char_t sApSelectStatus[20] = {0};
 EWRAM_DATA static char_t sApSelectRankLine[12] = {0};
+EWRAM_DATA static char_t sApSelectTallyText[AP_TALLY_KINDS][8] = {0};
+EWRAM_DATA static char_t sApSelectHeldLine[8] = {0};
+
+/* SELECT swaps the box for gApSelectInfoLines */
+EWRAM_DATA static bool8 sApSelectInfo = FALSE;
+
+/* Counting is too slow for every frame, so only on a new stage */
+EWRAM_DATA static u8 sApSelectTallyStage = AP_TALLY_NONE;
 
 /* Set once the current page is up. Cleared by every page increment. */
 EWRAM_DATA static bool8 sApSelectBuilt = FALSE;
@@ -143,73 +152,15 @@ static void ApSelectPrintName(u8 stageID, u32 x, u32 y) {
   }
 }
 
-static char_t* ApSelectPutNumber(char_t* p, u8 n) {
-  if (n >= 100) {
-    *p++ = (char_t)(AP_CHAR_ZERO + (n / 100));
-  }
-  if (n >= 10) {
-    *p++ = (char_t)(AP_CHAR_ZERO + ((n / 10) % 10));
-  }
-  *p++ = (char_t)(AP_CHAR_ZERO + (n % 10));
-  return p;
-}
-
-/* A legacy stage is cleared once it has a rank. */
-static bool32 ApSelectCleared(u8 stageID) {
-  if (stageID == STAGE_NONE) {
-    return ApStageBestRank(STAGE_NONE) != AP_RANK_NONE;
-  }
-  return (gMissionDones & (1 << stageID)) != 0;
-}
-
-/*
-  "Disks: 6/10" and, further along the same line, LOCKED / OPEN / CLEARED.
-  Legacy stages say elves instead, and the final stage the disks held of those it needs.
-*/
-static void ApSelectPrintDisks(u8 stageID) {
-  char_t* p = sApSelectStatus;
-  const char_t* label = gApSelectDisksLabel;
-  const char_t* status;
-
-  if (stageID == STAGE_NONE) {
-    label = gApSelectElvesLabel;
-    p = ApSelectPutNumber(p, ApImportElvesFound(gApImportSelected));
-    *p++ = AP_CHAR_SLASH;
-    p = ApSelectPutNumber(p, ApImportElfTotal(gApImportSelected));
-  } else if (stageID == AP_STAGE_FINAL) {
-    p = ApSelectPutNumber(p, (u8)gAp.disksOwned);
-    *p++ = AP_CHAR_SLASH;
-    p = ApSelectPutNumber(p, (u8)gApSeedConfig.requiredDisks);
-  } else {
-    p = ApSelectPutNumber(p, ApDisksInStage(stageID));
-    *p++ = AP_CHAR_SLASH;
-    p = ApSelectPutNumber(p, ApDiskTotalInStage(stageID));
-  }
-  *p = AP_CHAR_END;
-
-  /* Every stage says which of the three it is. Locked, Open, and Cleared. */
-  if (!ApStageUnlocked(stageID)) {
-    status = gApSelectLocked;
-  } else if (ApSelectCleared(stageID)) {
-    status = gApSelectCleared;
-  } else {
-    status = gApSelectOpen;
-  }
-
-  PrintString(label, AP_SELECT_LABEL_X, AP_SELECT_DISKS_Y);
-  PrintString(sApSelectStatus, AP_SELECT_DISKS_X, AP_SELECT_DISKS_Y);
-  PrintString(status, AP_SELECT_STATUS_X, AP_SELECT_DISKS_Y);
-}
-
 /*
   The final stage's third line: stages cleared at the seed's rank, of those it needs.
 */
 static void ApSelectPrintClears(void) {
   char_t* p = sApSelectRankLine;
 
-  p = ApSelectPutNumber(p, ApStagesCleared());
+  p = ApPutNumber(p, ApStagesCleared());
   *p++ = AP_CHAR_SLASH;
-  p = ApSelectPutNumber(p, gApSeedConfig.requiredStages);
+  p = ApPutNumber(p, gApSeedConfig.requiredStages);
   *p = AP_CHAR_END;
 
   PrintString(gApSelectClearsLabel, AP_SELECT_LABEL_X, AP_SELECT_RANK_Y);
@@ -217,20 +168,111 @@ static void ApSelectPrintClears(void) {
 }
 
 /*
-  Third line: the best rank ever earned here, or a dash for a stage that hasn't been cleared.
+  Last line: the best rank earned here, with a star for the rank check, or Unplayed.
 */
 static void ApSelectPrintRank(u8 stageID) {
   u8 packedRank = ApStageBestRank(stageID);
-
-  if ((packedRank == AP_RANK_NONE) || (packedRank > AP_SELECT_RANK_COUNT)) {
-    sApSelectRankLine[0] = AP_CHAR_DASH;
-  } else {
-    sApSelectRankLine[0] = gApSelectRankLetters[packedRank - 1];
-  }
-  sApSelectRankLine[1] = AP_CHAR_END;
+  u16 rankCheck = ApStageRankLocation(stageID);
+  char_t* p = sApSelectRankLine;
 
   PrintString(gApSelectRankLabel, AP_SELECT_LABEL_X, AP_SELECT_RANK_Y);
+  if ((packedRank == AP_RANK_NONE) || (packedRank > AP_SELECT_RANK_COUNT)) {
+    PrintString(gApSelectUnplayed, AP_SELECT_RANK_X, AP_SELECT_RANK_Y);
+    return;
+  }
+  *p++ = gApSelectRankLetters[packedRank - 1];
+  // Star filled once the rank check is in
+  if (rankCheck != 0) {
+    *p++ = AP_CHAR_SPACE;
+    *p++ = AP_CHAR_SPACE;
+    *p++ = ApLocationFound(rankCheck) ? AP_CHAR_STAR_FULL : AP_CHAR_STAR_EMPTY;
+  }
+  *p = AP_CHAR_END;
   PrintString(sApSelectRankLine, AP_SELECT_RANK_X, AP_SELECT_RANK_Y);
+}
+
+/*
+  The results screen's counts for this stage, two to a line. The final stage has no 1-UPs and one
+  boss, so its second line is the disks held of those it needs instead.
+*/
+static void ApSelectPrintTally(u8 stageID) {
+  u8 stage = (u8)((stageID == STAGE_NONE) ? AP_TALLY_LEGACY + gApImportSelected : stageID - 1);
+  u8 found[AP_TALLY_KINDS];
+  u8 total[AP_TALLY_KINDS];
+  u8 kind;
+  char_t* p;
+
+  if (stage != sApSelectTallyStage) {
+    sApSelectTallyStage = stage;
+    ApTallyCount(stage, found, total);
+    for (kind = 0; kind < AP_TALLY_KINDS; kind++) {
+      p = ApPutNumber(sApSelectTallyText[kind], found[kind]);
+      *p++ = AP_CHAR_SLASH;
+      p = ApPutNumber(p, total[kind]);
+      *p = AP_CHAR_END;
+    }
+  }
+
+  PrintString((stageID == STAGE_NONE) ? gApSelectElvesLabel : gApSelectDisksLabel, AP_SELECT_LABEL_X, AP_SELECT_NAME_Y);
+  PrintString(sApSelectTallyText[AP_TALLY_DISK], AP_SELECT_DISKS_X, AP_SELECT_NAME_Y);
+  PrintString(gApSelectItemsLabel, AP_SELECT_TALLY_LABEL_X, AP_SELECT_NAME_Y);
+  PrintString(sApSelectTallyText[AP_TALLY_ITEM], AP_SELECT_TALLY_X, AP_SELECT_NAME_Y);
+  if (stageID == AP_STAGE_FINAL) {
+    p = ApPutNumber(sApSelectHeldLine, (u8)gAp.disksOwned);
+    *p++ = AP_CHAR_SLASH;
+    p = ApPutNumber(p, (u8)gApSeedConfig.requiredDisks);
+    *p = AP_CHAR_END;
+    PrintString(gApSelectHeldLabel, AP_SELECT_LABEL_X, AP_SELECT_DISKS_Y);
+    PrintString(sApSelectHeldLine, AP_SELECT_HELD_X, AP_SELECT_DISKS_Y);
+    return;
+  }
+  PrintString(gApSelectLivesLabel, AP_SELECT_LABEL_X, AP_SELECT_DISKS_Y);
+  PrintString(sApSelectTallyText[AP_TALLY_LIFE], AP_SELECT_DISKS_X, AP_SELECT_DISKS_Y);
+  PrintString(gApSelectBossesLabel, AP_SELECT_TALLY_LABEL_X, AP_SELECT_DISKS_Y);
+  PrintString(sApSelectTallyText[AP_TALLY_BOSS], AP_SELECT_TALLY_X, AP_SELECT_DISKS_Y);
+}
+
+/*
+  The text window's frame grown two rows up for a fourth line, or put back for the operator.
+  Every frame, since the window resets its own rows on a page turn.
+*/
+#define AP_BOX_BLANK 0x3C0
+#define AP_BOX_CORNER 0x2C1
+#define AP_BOX_TOP 0x2C5
+#define AP_BOX_SIDE_TOP 0x2C2
+#define AP_BOX_SIDE 0x2C7
+#define AP_BOX_MIRROR 0x400
+#define AP_BOX_RIGHT 29
+
+static void ApSelectTallBox(bool32 tall) {
+  u16* map = gTextWindow.buffer;
+  u8 top = tall ? AP_SELECT_TALL_Y : AP_SELECT_NAME_Y;
+  u8 y;
+  u8 x;
+
+  for (y = AP_SELECT_TALL_Y - 1; y <= AP_SELECT_NAME_Y; y++) {
+    u16 edge = AP_BOX_BLANK;
+    u16 fill = AP_BOX_BLANK;
+
+    if (y == top - 1) {
+      edge = AP_BOX_CORNER;
+      fill = AP_BOX_TOP;
+    } else if (y == top) {
+      edge = AP_BOX_SIDE_TOP;
+    } else if (y > top) {
+      edge = AP_BOX_SIDE;
+    }
+    map[y * 32] = edge;
+    map[y * 32 + AP_BOX_RIGHT] = (edge == AP_BOX_BLANK) ? AP_BOX_BLANK : (u16)(edge | AP_BOX_MIRROR);
+    if (y < AP_SELECT_NAME_Y) {
+      for (x = 1; x < AP_BOX_RIGHT; x++) {
+        map[y * 32 + x] = fill;
+      }
+    }
+  }
+  gTextPrinter.startY = top;
+  gTextPrinter.endY = (u8)(AP_SELECT_RANK_Y + 2 - top);
+  gWindowRegBuffer.winV.half[0] = WIN_RANGE2((top * 8) - 2, ((AP_SELECT_RANK_Y + 2) * 8) + 2);
 }
 
 /*
@@ -495,6 +537,7 @@ void ApStageSelect(struct GameState* g) {
       *handle = NULL;
       sApSelectBuilt = FALSE;
       sApSelectTurned = FALSE;
+      sApSelectInfo = FALSE;
       ApSelectSetPage(g, 0);
       g->unk_008[1] = AP_SELECT_CREATE_DELAY;
       g->mode[3]++;
@@ -573,19 +616,33 @@ void ApStageSelect(struct GameState* g) {
         g->frames--;
       }
 
+      if (gJoypad[0].pressed & SELECT_BUTTON) {
+        PlaySound(SE_CURSOR);
+        sApSelectInfo = !sApSelectInfo;
+      }
+      ApSelectTallBox(TRUE);
+
       sApSelectSlot = g->frames;
       import = ApSelectImportOf(ApSelectMissionAt(g, g->frames));
       if (import != AP_SLOT_OWN) {
         gApImportSelected = import;
       }
       stageID = ApSelectSelectedStage(g);
-      PrintString(gApSelectStageLabel, AP_SELECT_LABEL_X, AP_SELECT_NAME_Y);
-      ApSelectPrintName(stageID, AP_SELECT_NAME_X, AP_SELECT_NAME_Y);
-      ApSelectPrintDisks(stageID);
-      if (stageID == AP_STAGE_FINAL) {
-        ApSelectPrintClears();
+      if (sApSelectInfo) {
+        u8 line;
+
+        for (line = 0; line < 4; line++) {
+          PrintString(gApSelectInfoLines[line], AP_SELECT_LABEL_X, (u8)(AP_SELECT_TALL_Y + line * 2));
+        }
       } else {
-        ApSelectPrintRank(stageID);
+        PrintString(gApSelectStageLabel, AP_SELECT_LABEL_X, AP_SELECT_TALL_Y);
+        ApSelectPrintName(stageID, AP_SELECT_NAME_X, AP_SELECT_TALL_Y);
+        ApSelectPrintTally(stageID);
+        if (stageID == AP_STAGE_FINAL) {
+          ApSelectPrintClears();
+        } else {
+          ApSelectPrintRank(stageID);
+        }
       }
 
       if (g->unk_008[1] != 0) {
@@ -597,6 +654,7 @@ void ApStageSelect(struct GameState* g) {
         PlaySound(SE_NO);
         ApSelectTearDown(g);
         ApSelectRestorePickupPalette();
+        ApSelectTallBox(FALSE);
         g->mode[3] = AP_SELECT_EXIT_STATE;
         return;
       }
@@ -612,6 +670,7 @@ void ApStageSelect(struct GameState* g) {
       PlaySound(SE_YES);
       ApSelectTearDown(g);
       ApSelectRestorePickupPalette();
+      ApSelectTallBox(FALSE);
       if (stageID == STAGE_NONE) {
         ApImportSelect(gApImportSelected);
       }

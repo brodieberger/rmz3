@@ -298,7 +298,11 @@ void MainLoop_Game(struct GameState* g) {
     [GAME_SCENE_7]  = GameLoop_SwitchCyberSpace,
     [GAME_SCENE_END_RUN]  = GameLoop_EndRun,
     [GAMEOVER]  = GameLoop_GameOver,
+#if AP
+    [AP_GAME_SCENE_CONGRATS] = ApCongratsLoop,
+#else
     [GAME_SCENE_NOP_10] = GameLoop_Nop10,
+#endif
     [UNLOCK_MINIGAME] = GameLoop_UnlockMinigame,
     [GAME_SCENE_12] = GameLoop_SystemSaveScreen,
     [START_SPECIAL_MODE] = GameLoop_StartSpecialMode,

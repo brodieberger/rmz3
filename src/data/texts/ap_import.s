@@ -11,177 +11,177 @@ gApChainName:
 
 .global gApImportName0
 gApImportName0:
-	.string "Z2 SAND WILDERNESS$"
+	.string "SAND WILDERNESS$"
 
 .global gApImportStartText0
 gApImportStartText0:
 	.string "{WINDOW 0x62}"
-		.string "{RED}Z2 SAND WILDERNESS{RED_END}?\n"
+		.string "{RED}SAND WILDERNESS{RED_END}?\n"
 		.string "  START MISSION\n"
 		.string "  CANCEL$"
 
 .global gApImportName1
 gApImportName1:
-	.string "Z2 COMPUTER ZONE$"
+	.string "COMPUTER ZONE$"
 
 .global gApImportStartText1
 gApImportStartText1:
 	.string "{WINDOW 0x62}"
-		.string "{RED}Z2 COMPUTER ZONE{RED_END}?\n"
+		.string "{RED}COMPUTER ZONE{RED_END}?\n"
 		.string "  START MISSION\n"
 		.string "  CANCEL$"
 
 .global gApImportName2
 gApImportName2:
-	.string "Z2 TRAIN$"
+	.string "TRAIN$"
 
 .global gApImportStartText2
 gApImportStartText2:
 	.string "{WINDOW 0x62}"
-		.string "{RED}Z2 TRAIN{RED_END}?\n"
+		.string "{RED}TRAIN{RED_END}?\n"
 		.string "  START MISSION\n"
 		.string "  CANCEL$"
 
 .global gApImportName3
 gApImportName3:
-	.string "Z2 POWER ROOM$"
+	.string "POWER ROOM$"
 
 .global gApImportStartText3
 gApImportStartText3:
 	.string "{WINDOW 0x62}"
-		.string "{RED}Z2 POWER ROOM{RED_END}?\n"
+		.string "{RED}POWER ROOM{RED_END}?\n"
 		.string "  START MISSION\n"
 		.string "  CANCEL$"
 
 .global gApImportName4
 gApImportName4:
-	.string "Z2 FOREST OF DYSIS$"
+	.string "FOREST OF DYSIS$"
 
 .global gApImportStartText4
 gApImportStartText4:
 	.string "{WINDOW 0x62}"
-		.string "{RED}Z2 FOREST OF DYSIS{RED_END}?\n"
+		.string "{RED}FOREST OF DYSIS{RED_END}?\n"
 		.string "  START MISSION\n"
 		.string "  CANCEL$"
 
 .global gApImportName5
 gApImportName5:
-	.string "Z2 RESIDENTIAL AREA$"
+	.string "RESIDENTIAL AREA$"
 
 .global gApImportStartText5
 gApImportStartText5:
 	.string "{WINDOW 0x62}"
-		.string "{RED}Z2 RESIDENTIAL AREA{RED_END}?\n"
+		.string "{RED}RESIDENTIAL AREA{RED_END}?\n"
 		.string "  START MISSION\n"
 		.string "  CANCEL$"
 
 .global gApImportName6
 gApImportName6:
-	.string "Z2 BOMBARDMENT AIRCRAFT$"
+	.string "BOMBARD. AIRCRAFT$"
 
 .global gApImportStartText6
 gApImportStartText6:
 	.string "{WINDOW 0x62}"
-		.string "{RED}Z2 BOMBARDMENT AIRCRAFT{RED_END}?\n"
+		.string "{RED}BOMBARD. AIRCRAFT{RED_END}?\n"
 		.string "  START MISSION\n"
 		.string "  CANCEL$"
 
 .global gApImportName7
 gApImportName7:
-	.string "Z2 FOREST OF NOTUS$"
+	.string "FOREST OF NOTUS$"
 
 .global gApImportStartText7
 gApImportStartText7:
 	.string "{WINDOW 0x62}"
-		.string "{RED}Z2 FOREST OF NOTUS{RED_END}?\n"
+		.string "{RED}FOREST OF NOTUS{RED_END}?\n"
 		.string "  START MISSION\n"
 		.string "  CANCEL$"
 
 .global gApImportName8
 gApImportName8:
-	.string "Z2 COMPUTER ZONE 2$"
+	.string "COMPUTER ZONE 2$"
 
 .global gApImportStartText8
 gApImportStartText8:
 	.string "{WINDOW 0x62}"
-		.string "{RED}Z2 COMPUTER ZONE 2{RED_END}?\n"
+		.string "{RED}COMPUTER ZONE 2{RED_END}?\n"
 		.string "  START MISSION\n"
 		.string "  CANCEL$"
 
 .global gApImportName9
 gApImportName9:
-	.string "Z2 CRYSTAL CAVE$"
+	.string "CRYSTAL CAVE$"
 
 .global gApImportStartText9
 gApImportStartText9:
 	.string "{WINDOW 0x62}"
-		.string "{RED}Z2 CRYSTAL CAVE{RED_END}?\n"
+		.string "{RED}CRYSTAL CAVE{RED_END}?\n"
 		.string "  START MISSION\n"
 		.string "  CANCEL$"
 
 .global gApImportName10
 gApImportName10:
-	.string "Z2 SHUTTLE FACTORY$"
+	.string "SHUTTLE FACTORY$"
 
 .global gApImportStartText10
 gApImportStartText10:
 	.string "{WINDOW 0x62}"
-		.string "{RED}Z2 SHUTTLE FACTORY{RED_END}?\n"
+		.string "{RED}SHUTTLE FACTORY{RED_END}?\n"
 		.string "  START MISSION\n"
 		.string "  CANCEL$"
 
 .global gApImportName11
 gApImportName11:
-	.string "Z2 NEO ARCADIA TEMPLE$"
+	.string "NEO ARCADIA TEMPLE$"
 
 .global gApImportStartText11
 gApImportStartText11:
 	.string "{WINDOW 0x62}"
-		.string "{RED}Z2 NEO ARCADIA TEMPLE{RED_END}?\n"
+		.string "{RED}NEO ARCADIA TEMPLE{RED_END}?\n"
 		.string "  START MISSION\n"
 		.string "  CANCEL$"
 
 .global gApImportName12
 gApImportName12:
-	.string "Z2 TEMPLE OF FLAME$"
+	.string "TEMPLE OF FLAME$"
 
 .global gApImportStartText12
 gApImportStartText12:
 	.string "{WINDOW 0x62}"
-		.string "{RED}Z2 TEMPLE OF FLAME{RED_END}?\n"
+		.string "{RED}TEMPLE OF FLAME{RED_END}?\n"
 		.string "  START MISSION\n"
 		.string "  CANCEL$"
 
 .global gApImportName13
 gApImportName13:
-	.string "Z2 TEMPLE OF ICE$"
+	.string "TEMPLE OF ICE$"
 
 .global gApImportStartText13
 gApImportStartText13:
 	.string "{WINDOW 0x62}"
-		.string "{RED}Z2 TEMPLE OF ICE{RED_END}?\n"
+		.string "{RED}TEMPLE OF ICE{RED_END}?\n"
 		.string "  START MISSION\n"
 		.string "  CANCEL$"
 
 .global gApImportName14
 gApImportName14:
-	.string "Z2 TEMPLE OF WIND$"
+	.string "TEMPLE OF WIND$"
 
 .global gApImportStartText14
 gApImportStartText14:
 	.string "{WINDOW 0x62}"
-		.string "{RED}Z2 TEMPLE OF WIND{RED_END}?\n"
+		.string "{RED}TEMPLE OF WIND{RED_END}?\n"
 		.string "  START MISSION\n"
 		.string "  CANCEL$"
 
 .global gApImportName15
 gApImportName15:
-	.string "Z2 YGGDRASIL$"
+	.string "YGGDRASIL$"
 
 .global gApImportStartText15
 gApImportStartText15:
 	.string "{WINDOW 0x62}"
-		.string "{RED}Z2 YGGDRASIL{RED_END}?\n"
+		.string "{RED}YGGDRASIL{RED_END}?\n"
 		.string "  START MISSION\n"
 		.string "  CANCEL$"
 

@@ -26,6 +26,20 @@ Archipelago stuff. This file and ap.c is growing absolutely huge and could proba
 #define AP_CHECKED_LOCATION_BYTES ((AP_MAX_LOCATION_ID / 8) + 1)
 
 /*
+  Results screen tally. Per location, the stage it counts toward and its slot, written by the
+  apworld. Stage is stageID - 1, or AP_TALLY_LEGACY + import.
+*/
+#define AP_TALLY_NONE 0xFF
+#define AP_TALLY_KIND_SHIFT 5
+#define AP_TALLY_STAGE_MASK 0x1F
+#define AP_TALLY_LEGACY 16
+#define AP_TALLY_DISK 0  // a legacy stage's elves too
+#define AP_TALLY_ITEM 1  // itemsanity and sub tanks
+#define AP_TALLY_LIFE 2
+#define AP_TALLY_BOSS 3  // minibosses too
+#define AP_TALLY_KINDS 4
+
+/*
   Cerveau's shop stuff. Slot n is location AP_SHOP_LOCATION_FIRST + n, so already bought is
   the server's save of that location.
 */
@@ -346,6 +360,7 @@ struct ApSeedConfig {
   u8 airSpinSlash;     // AP_AIR_SPIN_*, what starts the air spin slash
   u8 slotImport[AP_SLOT_COUNT];  // import in each Zero 3 stage's slot, by stage ID - 1, or AP_SLOT_OWN
   u8 requiredStages;   // Stages cleared at finalStageRank to open the final stage
+  u16 totalChecks;     // this seed's locations, for the congratulations screen
 };
 
 #define AP_LEGACY_OFF 0
@@ -452,6 +467,7 @@ struct ApSavedata {
   u8 importRank[AP_IMPORT_COUNT];  // best rank + 1, like AP_RANK_BYTE
   u8 chainLevel;                   // Progressive Chain Rod copies
   u8 formCount[AP_FORM_COUNT];     // toward each form's location, stops at its goal
+  u16 deaths;                      // for the congratulations screen
 };
 extern struct ApSavedata gApSavedata;
 void ApClearSavedata(void);
@@ -466,8 +482,6 @@ extern struct PreloadEntity gApSlot0Preloads[];
 void ApImportSelect(u8 n);
 u8 ApImportCount(void);
 const char_t* ApImportName(u8 n);
-u8 ApImportElvesFound(u8 import);
-u8 ApImportElfTotal(u8 import);
 u8 ApImportZ2Stage(u8 import);
 bool32 ApImportOpen(u8 import);
 void ApCreateImportElf(u8 n, u8 type, const Coords32* at);
@@ -564,6 +578,31 @@ u8 ApStagesCleared(void);
 
 bool32 ApServerChecked(u16 locationID);
 
+/* Text, from charmap-us.txt */
+#define AP_CHAR_ZERO 0x01
+#define AP_CHAR_SLASH 0xD8
+#define AP_CHAR_COLON 0xD9
+#define AP_CHAR_STAR_FULL 0xE6
+#define AP_CHAR_STAR_EMPTY 0xE7
+#define AP_CHAR_END 0xFF
+char_t* ApPutNumber(char_t* p, u8 n);
+bool32 ApLocationFound(u16 locationID);
+u16 ApStageClearLocation(u8 stageID);
+u16 ApStageRankLocation(u8 stageID);
+
+extern const u8 gApTally[AP_MAX_LOCATION_ID + 1];
+void ApTallyCount(u8 stage, u8* found, u8* total);
+void ApResultTallyInit(void);
+void ApCongratsLoop(struct GameState* g);
+#define AP_LOGO32_TILES 16
+#define AP_LOGO32_COLOURS 32   // five a circle in lighting order, then the shadow
+#define AP_LOGO32_TONES 5
+#define AP_LOGO32_CIRCLES 6
+extern const u16 gApLogo32Palette[AP_LOGO32_COLOURS];
+extern const u32 gApLogo32Tiles[AP_LOGO32_TILES][16];
+#define AP_GAME_SCENE_CONGRATS GAME_SCENE_NOP_10
+void ApResultTallyPrint(void);
+
 bool32 ApInDemo(void);
 
 u8 ApPickupPlaceIndex(u8 stageID, s32 coordX, s32 coordY);
@@ -609,8 +648,6 @@ bool32 ApDiskShopUpdate(struct GameState* g);
 void ApSetStoryFlag(u8 flag);
 
 /* The stage list's disk readout, "found / total". Both are AP block callers too. */
-u8 ApDisksInStage(u8 stageID);
-u8 ApDiskTotalInStage(u8 stageID);
 
 bool32 ApElfAlwaysOn(u8 elfID);
 

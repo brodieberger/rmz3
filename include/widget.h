@@ -18,7 +18,12 @@ extern struct EntityHeader* gWidgetHeaderPtr;
 
 typedef void (*WidgetFunc)(struct Widget*);
 typedef WidgetFunc WidgetRoutine[5];
+#if AP
+#define AP_WIDGET_TALLY_ICON 14
+extern const WidgetRoutine* const gWidgetFnTable[15];
+#else
 extern const WidgetRoutine* const gWidgetFnTable[14];
+#endif
 
 // --------------------------------------------
 

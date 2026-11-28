@@ -349,20 +349,6 @@ u16 ApImportKillElf(const struct Entity* e) {
   return AP_LOC_IMPORT_FIRST + n;
 }
 
-// By import, placed and kill elves, from block's third id on
-static const u8 sElves[AP_IMPORT_COUNT] = {5, 7, 4, 8, 8, 4, 4, 8, 6, 6, 4, 3, 3, 3, 4, 0};
-
-u8 ApImportElfTotal(u8 import) { return sElves[import]; }
-
-u8 ApImportElvesFound(u8 import) {
-  u16 first = AP_LOC_IMPORT_FIRST + ApImportZ2Stage(import) * 16 + 2;
-  u8 n = 0, i;
-  for (i = 0; i < sElves[import]; i++) {
-    if (checked(first + i)) n++;
-  }
-  return n;
-}
-
 static void onCollision(struct Body* body, Coords32* r1 UNUSED, Coords32* r2 UNUSED) {
   Pickup* p = (Pickup*)body->parent;
   struct Entity* q = body->enemy->parent;

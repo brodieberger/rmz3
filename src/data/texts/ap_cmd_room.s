@@ -59,25 +59,53 @@ gApSelectDisksLabel:
 gApSelectElvesLabel:
 	.string "Elves:$"
 
+@ The results screen's tally, two to a line
+
+.global gApSelectItemsLabel
+gApSelectItemsLabel:
+	.string "Items:$"
+
+.global gApSelectLivesLabel
+gApSelectLivesLabel:
+	.string "1-UPs:$"
+
+.global gApSelectBossesLabel
+gApSelectBossesLabel:
+	.string "Bosses:$"
+
 .global gApSelectRankLabel
 gApSelectRankLabel:
 	.string "Highest Rank:$"
+
+.global gApSelectUnplayed
+gApSelectUnplayed:
+	.string "Unplayed$"
 
 .global gApSelectClearsLabel
 gApSelectClearsLabel:
 	.string "Clears:$"
 
-.global gApSelectLocked
-gApSelectLocked:
-	.string "LOCKED$"
+.global gApSelectHeldLabel
+gApSelectHeldLabel:
+	.string "Disks held:$"
 
-.global gApSelectOpen
-gApSelectOpen:
-	.string "OPEN$"
+@ SELECT, until there is something better to show
+.balign 4
+.global gApSelectInfoLines
+gApSelectInfoLines:
+	.4byte ApText_SelectInfo_1
+	.4byte ApText_SelectInfo_2
+	.4byte ApText_SelectInfo_3
+	.4byte ApText_SelectInfo_4
 
-.global gApSelectCleared
-gApSelectCleared:
-	.string "CLEARED$"
+ApText_SelectInfo_1:
+	.string "Pressing select shows extra$"
+ApText_SelectInfo_2:
+	.string "information for each stage!$"
+ApText_SelectInfo_3:
+	.string "But I haven't come up with$"
+ApText_SelectInfo_4:
+	.string "what to put here yet...$"
 
 @ Indexed by RANK_F..RANK_S, so the letter for a rank is just gApSelectRankLetters[rank].
 .global gApSelectRankLetters
