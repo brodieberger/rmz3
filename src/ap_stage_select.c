@@ -559,6 +559,26 @@ void ApStageSelect(struct GameState* g) {
     case 7: {
       bool32 leaving = FALSE;
 
+      if (sApSelectTurned || (sApSelectBuilt && (w->mode == 0 || w->mode == TEXT_MODE_OPTION))) {
+        ApSelectTallBox(TRUE);
+        stageID = ApSelectSelectedStage(g);
+        if (sApSelectInfo) {
+          u8 line;
+
+          for (line = 0; line < 4; line++) {
+            PrintString(gApSelectInfoLines[line], AP_SELECT_LABEL_X, (u8)(AP_SELECT_TALL_Y + line * 2));
+          }
+        } else {
+          PrintString(gApSelectStageLabel, AP_SELECT_LABEL_X, AP_SELECT_TALL_Y);
+          ApSelectPrintName(stageID, AP_SELECT_NAME_X, AP_SELECT_TALL_Y);
+          ApSelectPrintTally(stageID);
+          if (stageID == AP_STAGE_FINAL) {
+            ApSelectPrintClears();
+          } else {
+            ApSelectPrintRank(stageID);
+          }
+        }
+      }
       if (sApSelectBuilt) {
         ApSelectStyleRow(g);
       } else {
@@ -620,7 +640,6 @@ void ApStageSelect(struct GameState* g) {
         PlaySound(SE_CURSOR);
         sApSelectInfo = !sApSelectInfo;
       }
-      ApSelectTallBox(TRUE);
 
       sApSelectSlot = g->frames;
       import = ApSelectImportOf(ApSelectMissionAt(g, g->frames));
@@ -628,22 +647,6 @@ void ApStageSelect(struct GameState* g) {
         gApImportSelected = import;
       }
       stageID = ApSelectSelectedStage(g);
-      if (sApSelectInfo) {
-        u8 line;
-
-        for (line = 0; line < 4; line++) {
-          PrintString(gApSelectInfoLines[line], AP_SELECT_LABEL_X, (u8)(AP_SELECT_TALL_Y + line * 2));
-        }
-      } else {
-        PrintString(gApSelectStageLabel, AP_SELECT_LABEL_X, AP_SELECT_TALL_Y);
-        ApSelectPrintName(stageID, AP_SELECT_NAME_X, AP_SELECT_TALL_Y);
-        ApSelectPrintTally(stageID);
-        if (stageID == AP_STAGE_FINAL) {
-          ApSelectPrintClears();
-        } else {
-          ApSelectPrintRank(stageID);
-        }
-      }
 
       if (g->unk_008[1] != 0) {
         g->unk_008[1]--;

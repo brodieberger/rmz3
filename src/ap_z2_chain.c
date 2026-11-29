@@ -262,7 +262,7 @@ static bool8 solidAt(s32 x, s32 y) { return (GetGroundMetatileAttr(x, y) & 15) |
 static bool8 hookable(void) {
   s32 slot = slotOf(sChain.block);
   metatile_attr_t attr = slot >= 0 ? HAZARD(slot)->attr : GetGroundMetatileAttr(sChain.tip.x + sChain.intoX * 0x100, sChain.tip.y + sChain.intoY * 0x100);
-  return (attr & 15) && !(attr & 0x400) && (attr & ~0x80) != 15 && (attr & ~0x80) != 14;
+  return (attr & 15) && !(attr & 0x400) && (attr & 0x7F) != 15 && (attr & 0x7F) != 14;
 }
 
 // Pulls the coffin objects in the same way the recoil rod can push it.
@@ -442,16 +442,21 @@ void ApChainAttack(struct Zero* z) {
       placeTip(z, 0);
       from.x = (z->s).coord.x;
       from.y = sChain.hand.y;
-      sChain.hit = snapTip(from);
+      sChain.hit = !(GetGroundMetatileAttr(sChain.hand.x, sChain.hand.y) & 15) && snapTip(from);
       if (!createLinks(z)) {
         finish(z);
         break;
       }
       sChain.out = TRUE;
-      sChain.timer = FIRE_FRAMES;
       IncWeaponUseCount(WEAPON_ROD);
       PlaySound(SE_Z2_CHAIN_FIRE);
-      *state = CHAIN_FIRE;
+      if (GetGroundMetatileAttr(sChain.hand.x, sChain.hand.y) & 15) {
+        sChain.timer = HOLD_FRAMES;
+        *state = CHAIN_HOLD;
+      } else {
+        sChain.timer = FIRE_FRAMES;
+        *state = CHAIN_FIRE;
+      }
       break;
     case CHAIN_FIRE:
       if (sChain.hit && sChain.target == NULL) latchCoffin();

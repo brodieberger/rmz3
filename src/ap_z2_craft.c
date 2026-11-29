@@ -73,7 +73,7 @@ static void ride(struct Entity* s) {
   }
   s->flags2 |= ENTI_PHYSICS;
   s->size = &sSize;
-  s->physicsAttr = MTATTR_CONVEYOR1 | MTATTR_B11 | SHAPE_BLOCK;
+  s->physicsAttr = MTATTR_CONVEYOR1 | SHAPE_BLOCK;
 }
 
 // 0x080c17d8

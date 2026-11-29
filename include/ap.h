@@ -600,7 +600,7 @@ void ApCongratsLoop(struct GameState* g);
 #define AP_LOGO32_CIRCLES 6
 extern const u16 gApLogo32Palette[AP_LOGO32_COLOURS];
 extern const u32 gApLogo32Tiles[AP_LOGO32_TILES][16];
-#define AP_TITLE_TILES 124
+#define AP_TITLE_TILES 123
 #define AP_TITLE_FIRST_TILE 498
 #define AP_TITLE_ENTRY 16
 extern const u16 gApTitlePalette[16];

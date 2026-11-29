@@ -274,7 +274,7 @@ gApZ2Bomber_DropZero:
 	.4byte DIR_RIGHT
 
 gApZ2Bomber_CraftZero:
-	.byte PLAYER, ZERO, 0, 0
+	.byte PLAYER, ZERO, 0, 1
 	.4byte 352*PX, 1568*PX
 	.4byte DIR_RIGHT
 
@@ -420,7 +420,7 @@ gApZ2Bomber_OpeningScript:
 @ Zero 2's script 1: restart on the first craft, the camera scrolling
 .global gApZ2Bomber_CraftScript
 gApZ2Bomber_CraftScript:
-	spawn 0, gApZ2Bomber_CraftZero
+	spawn 0, gApZ2Bomber_CraftZero, 1
 	reset_camera gApZ2Bomber_FreeCamera
 	lock
 	start_transition 9

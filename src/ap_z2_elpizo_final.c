@@ -1437,6 +1437,7 @@ static void Fire_Burst(struct Fire* p) {
   if (s->mode[2] == 0) {
     s->flags |= COLLIDABLE;
     INIT_BODY(p, sBurst, 0, NULL);
+    s->texture = 0;
     SetMotion(s, MOTION(SM000_BATTLE_EFFECT, 1));
     s->mode[2]++;
   }

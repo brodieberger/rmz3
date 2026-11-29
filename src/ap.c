@@ -572,7 +572,7 @@ void ApEndRun(struct GameState* g) {
     return;
   }
 
-  if (missionRun && bossDied && ((g->save).stageID == AP_STAGE_FINAL)) {
+  if (missionRun && !(gStageRun.missionStatus & MISSION_ESCAPE) && ((g->save).stageID == AP_STAGE_FINAL)) {
     SetGameMode(g, GAMEMODE(MAINGAME, AP_GAME_SCENE_CONGRATS, 0, 0));
     return;
   }

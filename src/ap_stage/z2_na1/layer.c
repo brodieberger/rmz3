@@ -122,6 +122,7 @@ const SolidRoutine gApZ2SlabRoutine = {
 
 // 0x08349808
 static const struct Rect sSlabSize = {0, PIXEL(8), PIXEL(32), PIXEL(16)};
+static const struct Rect sCellSize = {0, PIXEL(8) + 1, PIXEL(32), PIXEL(16)};
 
 // 0x08349810, 0x08349830: shake offsets in pixels
 static const s32 sShakeX[8] = {-1, 0, 1, 0, -1, 0, 1, 0};
@@ -129,7 +130,7 @@ static const s32 sShakeY[8] = {-1, 1, 0, -1, 1, -1, 0, 1};
 
 static void beSolid(struct Entity* s) {
   s->flags2 |= ENTI_PHYSICS;
-  s->size = &sSlabSize;
+  s->size = s->work[0] == 2 ? &sSlabSize : &sCellSize;
   s->physicsAttr = MTATTR_CONVEYOR1 | SHAPE_BLOCK;
 }
 

@@ -311,7 +311,6 @@ gApZ2Jungle_FightScript:
 	spawn 4, gApZ2Jungle_Thief
 	stop_bgm
 	lock
-	cutscene_start CS_UNK_48
 	pause
 	emotion_bubble 0, 16, -40, 0
 	wait 45
@@ -341,7 +340,6 @@ gApZ2Jungle_FightScript:
 	destroy 5
 	wait 15
 	entityflag 3, 0, TRUE
-	cutscene_end
 	adjust_camera 0, 0, 6
 	adjust_camera 1, 0, 4
 	adjust_camera 11, 0, 0x1A3800

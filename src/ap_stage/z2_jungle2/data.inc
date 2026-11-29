@@ -340,7 +340,6 @@ gApZ2Jungle2_FightScript:
 	entityflag 4, 0, TRUE
 	stop_bgm
 	lock
-	cutscene_start CS_UNK_48
 	killtimeelf
 	pause
 	emotion_bubble 0, 16, -40, 0
@@ -371,7 +370,6 @@ gApZ2Jungle2_FightScript:
 	wait_msgbox_end
 	destroy 3
 	spawn 3, gApZ2Jungle2_DoorShut
-	cutscene_end
 	entityflag 1, 0, TRUE
 	stop_bgm
 	wait 60
