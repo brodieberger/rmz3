@@ -256,7 +256,12 @@ static s32 slotOf(s32 id) {
   return -1;
 }
 
-static bool8 solidAt(s32 x, s32 y) { return (GetGroundMetatileAttr(x, y) & 15) || blockAt(x, y) >= 0; }
+static bool8 groundAt(s32 x, s32 y) {
+  u8 shape = GetGroundMetatileAttr(x, y) & 15;
+  return shape != 0 && shape < SHAPE_14;
+}
+
+static bool8 solidAt(s32 x, s32 y) { return groundAt(x, y) || blockAt(x, y) >= 0; }
 
 // 0x08036878, 0x080369cc
 static bool8 hookable(void) {
@@ -267,20 +272,11 @@ static bool8 hookable(void) {
 
 // Pulls the coffin objects in the same way the recoil rod can push it.
 static u16 pullCoffin(struct Entity* s, u16 pulling, s32 dx, s32 dy) {
-  s32 gap = (*pZero2).s.coord.x - s->coord.x;
-  s32 dist, end;
+  bool8 right = (*pZero2).s.coord.x > s->coord.x;
   if (s->mode[1] != 1) return 0;
   if (dx == 0 && dy == 0) return 1;
-  dist = (gap < 0 ? -gap : gap) - PIXEL(40 + 12);
-  if (gap < 0 && dist > s->coord.x - s->unk_coord.y) dist = s->coord.x - s->unk_coord.y;
-  if (dist > 0x440 * 16) dist = 0x440 * 16;
-  if (dist <= 0x40 * 16) return 0;
-  if (s->work[0] == 0) {
-    end = gap > 0 ? s->coord.x + dist : s->coord.x - dist;
-    if (end > s->unk_coord.y && end < s->unk_coord.y + PIXEL(68)) return 0;
-  }
-  s->d.x = gap > 0 ? dist / 16 : -dist / 16;
-  s->unk_coord.x = gap > 0 ? PIXEL(42) : -PIXEL(42);
+  s->d.x = right ? 0x880 : -0x880;
+  s->unk_coord.x = right ? PIXEL(42) : -PIXEL(42);
   s->work[2] = 0;
   s->mode[1] = 2;
   return 0;
@@ -289,7 +285,7 @@ static u16 pullCoffin(struct Entity* s, u16 pulling, s32 dx, s32 dy) {
 static void latchCoffin(void) {
   struct Entity* p = StartEntityListIteration(gSolidHeaderPtr);
   while (p != (void*)&gSolidHeaderPtr->tail) {
-    if (p->uniqueID == sChain.block && p->id == SOLID_VOLCANO_COFFIN) {
+    if (p->uniqueID == sChain.block && p->id == SOLID_VOLCANO_COFFIN && p->work[0] == 0) {
       sChain.target = p;
       sChain.targetId = p->id;
       sChain.hook = pullCoffin;
@@ -319,7 +315,7 @@ static bool8 snapTip(Coords32 from) {
     slot = blockAt(n, from.y);
     if (slot >= 0) {
       edge = HAZARD(slot)->center.x + (n > from.x ? -HAZARD(slot)->hw - 1 : HAZARD(slot)->hw);
-    } else if (GetGroundMetatileAttr(n, from.y) & 15) {
+    } else if (groundAt(n, from.y)) {
       edge = n > from.x ? (n & ~0xFFF) - 1 : (n | 0xFFF) + 1;
     } else {
       from.x = n;
@@ -336,7 +332,7 @@ static bool8 snapTip(Coords32 from) {
     slot = blockAt(sChain.tip.x, n);
     if (slot >= 0) {
       edge = HAZARD(slot)->center.y + (n > from.y ? -HAZARD(slot)->hh - 1 : HAZARD(slot)->hh);
-    } else if (GetGroundMetatileAttr(sChain.tip.x, n) & 15) {
+    } else if (groundAt(sChain.tip.x, n)) {
       edge = n > from.y ? (n & ~0xFFF) - 1 : (n | 0xFFF) + 1;
     } else {
       from.y = n;
@@ -442,7 +438,7 @@ void ApChainAttack(struct Zero* z) {
       placeTip(z, 0);
       from.x = (z->s).coord.x;
       from.y = sChain.hand.y;
-      sChain.hit = !(GetGroundMetatileAttr(sChain.hand.x, sChain.hand.y) & 15) && snapTip(from);
+      sChain.hit = !groundAt(sChain.hand.x, sChain.hand.y) && snapTip(from);
       if (!createLinks(z)) {
         finish(z);
         break;
@@ -450,7 +446,7 @@ void ApChainAttack(struct Zero* z) {
       sChain.out = TRUE;
       IncWeaponUseCount(WEAPON_ROD);
       PlaySound(SE_Z2_CHAIN_FIRE);
-      if (GetGroundMetatileAttr(sChain.hand.x, sChain.hand.y) & 15) {
+      if (groundAt(sChain.hand.x, sChain.hand.y)) {
         sChain.timer = HOLD_FRAMES;
         *state = CHAIN_HOLD;
       } else {
