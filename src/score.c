@@ -153,6 +153,9 @@ NON_MATCH_AP void CalcMissionScore(void) {
 
   struct MissionScore* m = &gScore;
   if ((m->total)->clearCount < 255) (m->total)->clearCount++;
+#if AP
+  if (m->stageID != AP_STAGE_FINAL)
+#endif
   (m->total)->missionDones |= 1 << m->stageID;
   (m->total)->lastStage = m->stageID;
 #if AP

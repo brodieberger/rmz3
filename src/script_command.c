@@ -1,3 +1,4 @@
+#include "constants/cutscene.h"
 #include "collision.h"
 #include "element.h"
 #include "entity.h"
@@ -1259,8 +1260,8 @@ static bool32 Cmd_eventflag(struct VM* vm) {
       vm->eventID = c->val2;
       if (!FLAG(gCurStory.s.gameflags, DEMO_PLAY)) {
 #if AP
-        // AP: every cutscene is skippable, not just ones already seen.
-        if (TRUE) {
+        // AP: every cutscene is skippable except for the final omega cutscene.
+        if (vm->eventID != CS_WEIL_LABO_AFTER_OZ_BATTLE) {
 #else
         if (FLAG(gSystemSavedata.flags, vm->eventID)) {
 #endif  // すでに見たことのあるイベントならスキップ可能にする

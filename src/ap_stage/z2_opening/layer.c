@@ -1,5 +1,6 @@
 // Zero 2's OPENING AKA Sand Wilderness
 
+#include "ap.h"
 #include "ap_import.h"
 #include "gba/gba.h"
 #include "global.h"
@@ -77,6 +78,7 @@ static void Stage_Init(Coords32* _ UNUSED) {
 #define HUNTER_WAITING 4
 #define HUNTER_WALK 6
 #define HUNTER_PAUSE 9
+#define WAVE_HUNTER 1
 
 // Zero 2's Hunter state 10, 0x08067200
 static void runIn(struct Entity* h) {
@@ -114,7 +116,7 @@ static void hunterWave(void) {
       if (w->timer != 0) {
         w->timer--;
       } else if (w->sent - down <= 4) {
-        w->hunters[w->sent] = CreatePantheonHunter((Coords32*)&from, 0, 0);
+        w->hunters[w->sent] = CreatePantheonHunter((Coords32*)&from, 0, WAVE_HUNTER);
         if (w->hunters[w->sent] != NULL) {
           w->timer = 30;
           w->sent++;
@@ -136,6 +138,12 @@ static void hunterWave(void) {
       }
     }
   }
+}
+
+// Start's wave never drops, as in Zero 2.
+void ApHunterDrop(struct Entity* h) {
+  if (gStageRun.id == STAGE_NONE && gApImportSelected == 0 && h->work[1] == WAVE_HUNTER) return;
+  TryDropItem(4, (struct Coord*)&h->coord);
 }
 
 // 0x0800a720

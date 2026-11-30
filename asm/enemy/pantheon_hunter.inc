@@ -1356,9 +1356,14 @@ _08065426:
 	bl PlaySound
 	adds r4, r7, #0
 	adds r4, #0x54
+.if AP
+	adds r0, r7, #0
+	bl ApHunterDrop
+.else
 	movs r0, #4
 	adds r1, r4, #0
 	bl TryDropItem
+.endif
 	ldr r2, _0806551C @ =gScore
 	ldrh r1, [r2, #0xc]
 	ldr r0, _08065520 @ =0x0000270E
@@ -1566,9 +1571,14 @@ _0806566A:
 	bl CreateSmoke
 	movs r0, #0x2a
 	bl PlaySound
+.if AP
+	adds r0, r5, #0
+	bl ApHunterDrop
+.else
 	movs r0, #4
 	adds r1, r4, #0
 	bl TryDropItem
+.endif
 	ldr r2, _080656C0 @ =gScore
 	ldrh r1, [r2, #0xc]
 	ldr r0, _080656C4 @ =0x0000270E

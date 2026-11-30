@@ -586,6 +586,12 @@ void ApEndRun(struct GameState* g) {
   SetGameMode(g, GAMEMODE(MAINGAME, PRE_OVERWORLD, 0, 0));
 }
 
+void ApStrikeOmega(void) {
+  gGameState.save.playinfo.missionDones |= 1 << AP_STAGE_FINAL;
+  ApMarkLocationChecked(sApStageClears[AP_STAGE_FINAL].clear);
+  ApCongratsBuildValues();
+}
+
 void ApSetStoryFlag(u8 flag) {
   SET_FLAG(gCurStory.s.gameflags, flag);
   SET_FLAG(gGameState.save.story.gameflags, flag);
@@ -1686,7 +1692,7 @@ void ApMarkStageCleared(void) {
   }
 
   stage = (gStageRun.id == STAGE_NONE) ? &sApImportClears[gApImportSelected] : &sApStageClears[gStageRun.id];
-  if (stage->clear == 0) {
+  if (stage->clear == 0 || gStageRun.id == AP_STAGE_FINAL) {
     return;
   }
 

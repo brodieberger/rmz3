@@ -541,6 +541,7 @@ struct Rect;
 void ApMarkLocationChecked(u16 locationID);
 void ApMarkNpcDialogueChecked(TextID textID);
 void ApMarkStageCleared(void);
+void ApStrikeOmega(void);
 void ApSetRankElf(void);
 void ApResetMissionFlags(void);
 void ApOnZeroDied(void);
@@ -593,6 +594,7 @@ u16 ApStageRankLocation(u8 stageID);
 extern const u8 gApTally[AP_MAX_LOCATION_ID + 1];
 void ApTallyCount(u8 stage, u8* found, u8* total);
 void ApResultTallyInit(void);
+void ApCongratsBuildValues(void);
 void ApCongratsLoop(struct GameState* g);
 #define AP_LOGO32_TILES 16
 #define AP_LOGO32_COLOURS 32   // five a circle in lighting order, then the shadow

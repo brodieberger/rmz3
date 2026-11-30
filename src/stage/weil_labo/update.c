@@ -1663,6 +1663,9 @@ _08021430:\n\
 	ands r0, r1\n\
 	cmp r0, #0\n\
 	beq _0802147C\n\
+.if AP\n\
+	bl ApStrikeOmega\n\
+.endif\n\
 	adds r0, r4, #0\n\
 	adds r0, #0x10\n\
 	ldr r1, _08021474 @ =gStageScriptList\n\

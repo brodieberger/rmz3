@@ -99,7 +99,7 @@ static u8 ApCongratsStagesCleared(void) {
   return n;
 }
 
-static void ApCongratsBuildValues(void) {
+void ApCongratsBuildValues(void) {
   u32 seconds = (gScore.total)->playTime / 60;
   char_t* p;
 
@@ -205,7 +205,6 @@ static void ApCongratsSetup(struct GameState* g) {
   }
   sApCongratsFrame = 0;
 
-  ApCongratsBuildValues();
   gPaletteManager.filter[0] = gPaletteManager.filter[1] = gPaletteManager.filter[2] = FILTER_BLACK;
   g->frames = FILTER_BLACK;
 }
@@ -291,7 +290,7 @@ void ApCongratsLoop(struct GameState* g) {
       break;
 
     case 2:
-      if (gJoypad[0].pressed & (START_BUTTON | A_BUTTON)) {
+      if (gJoypad[0].pressed & A_BUTTON) {
         PlaySound(SE_YES);
         g->mode[2]++;
       }
