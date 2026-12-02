@@ -2,6 +2,7 @@
 #include "enemy.h"
 #include "global.h"
 #include "mod.h"
+#include "stagerun.h"
 #include "story.h"
 #include "zero.h"
 
@@ -48,6 +49,9 @@ static void PantheonGuardian_Init(struct PantheonGuardianObject* p) {
   } else {
     _INIT_BODY(p, sCollisions, 10);
   }
+#if AP
+  if (gStageRun.id == STAGE_NONE) (p->body).hp = 6;
+#endif
   SET_BODY_INTERSECT_HANDLER(p, FUN_0806465c);
   p->x = (p->s).coord.x;
   (p->s).coord.y = FUN_08009f6c((p->s).coord.x, (p->s).coord.y);
