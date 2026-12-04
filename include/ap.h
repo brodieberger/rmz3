@@ -207,6 +207,7 @@ extern const struct ApPickupPlace gApPickupPlaces[AP_PICKUP_PLACE_COUNT];
 #define AP_SUBTANK_NONE 0xFF
 #define AP_STAGE_COUNT 18
 #define AP_SLOT_COUNT 15
+#define AP_PLAYER_NAME_SIZE 64
 
 // Weil's lab is currently the goal. This probably wont be changed.
 #define AP_STAGE_FINAL STAGE_WEILS_LABO
@@ -361,6 +362,7 @@ struct ApSeedConfig {
   u8 slotImport[AP_SLOT_COUNT];  // import in each Zero 3 stage's slot, by stage ID - 1, or AP_SLOT_OWN
   u8 requiredStages;   // Stages cleared at finalStageRank to open the final stage
   u16 totalChecks;     // this seed's locations, for the congratulations screen
+  u8 playerName[AP_PLAYER_NAME_SIZE];  // UTF-8, zero padded, the client connects with it
 };
 
 #define AP_LEGACY_OFF 0
@@ -391,7 +393,7 @@ struct ApSeedConfig {
 #define AP_SELECT_CYCLE_FOOT_CHIP 4
 #define AP_SELECT_USE_SUBTANK 5
 
-static_assert(sizeof(struct ApSeedConfig) == 36);
+static_assert(sizeof(struct ApSeedConfig) == 100);
 
 /*
   Cost of each shop item. Inserted into ROM when AP world generates
