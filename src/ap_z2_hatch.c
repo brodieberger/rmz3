@@ -8,6 +8,7 @@
 #include "metatile.h"
 #include "motion.h"
 #include "overworld.h"
+#include "physics.h"
 #include "solid.h"
 #include "spawn.h"
 #include "sound.h"
@@ -213,6 +214,9 @@ static void Hatch_Pass(struct Hatch* p) {
         if ((s->motion).state != ANIM_END) break;
         gOverworld.state[2] = 1;
         PatchMetatileMap(30, 29, gApZ2HatchPatch);
+        if (GetGroundMetatileAttr(zero->coord.x, zero->coord.y) != 0) {
+          zero->coord.y = FUN_0800a05c(zero->coord.x, zero->coord.y);
+        }
       }
       gStageRun.vm.unk_004 &= ~1;
       gStageRun.vm.camera.player = &zero->coord;

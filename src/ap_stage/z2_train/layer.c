@@ -414,6 +414,15 @@ static void Stack_Update(struct Supplies* p) {
   }
 }
 
+static bool8 zeroInPlace(struct Crate* p) {
+  const struct Rect* r = &gZeroRanges[pZero2->posture];
+  s32 w = (r->w + sCarriedSize.w) / 2 - PIXEL(2);
+  s32 h = (r->h + sCarriedSize.h) / 2 - PIXEL(2);
+  s32 dx = (pZero2->s).coord.x + r->x - (p->s).coord.x;
+  s32 dy = (pZero2->s).coord.y + r->y - (p->baseY + sCarriedSize.y);
+  return (u32)(dx + w) < (u32)(w * 2) && (u32)(dy + h) < (u32)(h * 2);
+}
+
 // 0x080ce4cc
 static void Crate_Update(struct Crate* p) {
   struct Entity* s = &p->s;
@@ -462,16 +471,19 @@ static void Crate_Update(struct Crate* p) {
       break;
     case 2:
       s->coord.y -= PIXEL(1);
+      if (GetGroundMetatileAttr(s->coord.x, s->coord.y - PIXEL(34) - gZeroRanges[pZero2->posture].h) != 0) s->flags2 &= ~ENTI_PHYSICS;
       if (s->coord.y >= p->baseY - PIXEL(320)) break;
       SET_SOLID_ROUTINE(p, ENTITY_DIE);
       Supplies_Die((struct Supplies*)p);
       break;
     case 3:
+      if (zeroInPlace(p)) s->flags2 &= ~ENTI_PHYSICS;
       s->d.y += 64;
       s->coord.y += s->d.y;
       if (s->coord.y <= p->baseY) break;
-      stack->busy[n] = FALSE;
       s->coord.y = p->baseY;
+      if (zeroInPlace(p)) break;
+      stack->busy[n] = FALSE;
       patchCrate(s, sCrateTiles);
       s->flags2 &= ~ENTI_PHYSICS;
       s->work[2] = 64;

@@ -489,6 +489,7 @@ gApZ2Jungle2_SceneScript:
 	destroy 5
 	destroy 6
 	destroy 7
+	stop_camera
 	backdrop_color 0xFFFF
 	cutscene_end
 	start_result_screen
