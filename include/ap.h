@@ -362,7 +362,7 @@ struct ApSeedConfig {
   u8 slotImport[AP_SLOT_COUNT];  // import in each Zero 3 stage's slot, by stage ID - 1, or AP_SLOT_OWN
   u8 requiredStages;   // Stages cleared at finalStageRank to open the final stage
   u16 totalChecks;     // this seed's locations, for the congratulations screen
-  u8 playerName[AP_PLAYER_NAME_SIZE];  // UTF-8, zero padded, the client connects with it
+  u8 playerName[AP_PLAYER_NAME_SIZE];  // for client connection
 };
 
 #define AP_LEGACY_OFF 0

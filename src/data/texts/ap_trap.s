@@ -16,4 +16,8 @@ gApTrapMosaicText:
 gApTrapSlipText:
 	.string "{RED}Slippery Floor!{RED_END}$"
 
+.global gApDeathLinkDeflectedText
+gApDeathLinkDeflectedText:
+	.string "{RED}Death Link deflected!{RED_END}$"
+
 .endif

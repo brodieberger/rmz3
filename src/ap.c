@@ -68,6 +68,8 @@ const struct ApSeedConfig gApSeedConfig = {
     15,
 };
 
+extern const char_t gApDeathLinkDeflectedText[];
+
 bool32 ApInDemo(void) {
   return FLAG(gCurStory.s.gameflags, DEMO_PLAY) != 0;
 }
@@ -1295,8 +1297,15 @@ void ApUpdate(void) {
   }
 
   if (gAp.killRequest == AP_KILL_REQUESTED) {
-    gGameState.z2->body.hp = 0;
-    gAp.killRequest = AP_KILL_APPLIED;
+    // Prevent a kill from coming in during the final scene.
+    if (gStageRun.id == AP_STAGE_FINAL && gStageRun.stageEventPhase >= 0x14) {
+      PlaySound(SE_REFLECT_LASER);
+      PrintTextWindowPtr(gApDeathLinkDeflectedText, AP_CAPTION_FRAMES);
+      gAp.killRequest = AP_KILL_IDLE;
+    } else {
+      gGameState.z2->body.hp = 0;
+      gAp.killRequest = AP_KILL_APPLIED;
+    }
   }
 
   while (gAp.inboxReadIndex != (u8)(gAp.inboxWriteIndex & AP_ITEM_INBOX_MASK)) {
