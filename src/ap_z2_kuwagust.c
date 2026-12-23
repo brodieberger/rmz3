@@ -2664,6 +2664,7 @@ static struct Entity* createBrother(struct Entity* boss) {
     ((struct Brother*)e)->kuwagust = (struct Kuwagust2*)boss;
     e->work[0] = e->work[1] = 0;
     ((struct Brother*)e)->jump = 0;
+    ((struct Brother*)e)->damage = 0;
   }
   return e;
 }

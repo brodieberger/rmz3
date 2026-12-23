@@ -1498,9 +1498,7 @@ void ApCountFormKill(const struct Body* killer) {
       ApCountForm(AP_FORM_X);
       break;
     case WEAPON_MOVE_SHIELD_FLY:
-      if (w->work[1] != 0) {  // charged throw
-        ApCountForm(AP_FORM_DEFENSE);
-      }
+      ApCountForm(AP_FORM_DEFENSE);
       break;
     case WEAPON_MOVE_Z_SABER:
       switch (w->work[0]) {

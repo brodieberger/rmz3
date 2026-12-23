@@ -103,7 +103,7 @@ const BossRoutine gApZ2PanterRoutine = {
     [ENTITY_INIT] =      (BossFunc)Panter_Init,
     [ENTITY_UPDATE] =    (BossFunc)Panter_Update,
     [ENTITY_DIE] =       (BossFunc)Panter_Die,
-    [ENTITY_DISAPPEAR] = (BossFunc)DeleteEntity,
+    [ENTITY_DISAPPEAR] = (BossFunc)DeleteBoss,
     [ENTITY_EXIT] =      (BossFunc)DeleteEntity,
 };
 // clang-format on
