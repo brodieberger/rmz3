@@ -1,3 +1,4 @@
+#include "ap.h"
 #include "collision.h"
 #include "global.h"
 #include "motion.h"
@@ -82,13 +83,16 @@ NON_MATCH struct Weapon* CreateWeaponSaber(struct Zero* z, u8 r1) {
 #endif
 }
 
-NON_MATCH static void Saber_Init(struct ZeroSaber* p) {
-#if MODERN || CBODY
+NON_MATCH_AP static void Saber_Init(struct ZeroSaber* p) {
+#if MODERN || AP || CBODY
   const struct Collision* collisions;
   struct Body* body;
   struct ZeroSaberProps* b4 = &p->props;
   struct Zero* z = b4->z;
 
+#if AP
+  (p->s).work[3] = (u8)ApFormComboLv();
+#endif
   SET_WEAPON_ROUTINE(p, ENTITY_UPDATE);
   InitNonAffineMotion(&p->s);
   ResetDynamicMotion(&p->s);
@@ -127,8 +131,19 @@ NON_MATCH static void Saber_Init(struct ZeroSaber* p) {
   } else {
     b4->element = gSaberElements[(p->s).work[1]];
   }
+#if AP
+  {
+    s32 atk = sSaberDamages[(p->s).work[0]] + (s8)CalcSaberBonus(z);
+    b4->atk = atk < 1 ? 1 : atk;
+  }
+#else
   b4->atk = sSaberDamages[(p->s).work[0]] + CalcSaberBonus(z);
+#endif
+#if AP
+  if ((isElfUsed_2(z, ELF_ILETHAS) || ApFormOn(AP_FORM_ERASE)) && gIlethasables[(p->s).work[0]]) {
+#else
   if (isElfUsed_2(z, ELF_ILETHAS) && gIlethasables[(p->s).work[0]]) {
+#endif
     b4->nature = collisions[0].nature | BODY_NATURE_ILETHAS;
   } else {
     b4->nature = collisions[0].nature;
@@ -220,7 +235,11 @@ static void saberTripleSlash(struct ZeroSaber* p) {
   {
     struct Body* body = &p->body;
     const struct Collision* collisions = (gSaberCollisions[(p->s).work[0]])[((p->s).motion.cmdIdx)];
+#if AP
+    InitWeaponBody(body, collisions, (&p->props)->atk, (&p->props)->element, (&p->props)->nature, (s8)(p->s).work[3]);
+#else
     InitWeaponBody(body, collisions, (&p->props)->atk, (&p->props)->element, (&p->props)->nature, -1);
+#endif
   }
 
   if (IsSpriteAnimEnd(p)) SET_WEAPON_ROUTINE(p, ENTITY_DIE)

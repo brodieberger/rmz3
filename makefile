@@ -111,6 +111,7 @@ ifeq ($(AP),1)
     $(error AP=1 requires REGION=us)
   endif
   APSUF := -ap
+  HITBLOOD := 1
 else ifneq ($(AP),0)
   $(error AP must be 0 or 1, got '$(AP)')
 else

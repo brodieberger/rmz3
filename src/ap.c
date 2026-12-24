@@ -63,6 +63,9 @@ const struct ApSeedConfig gApSeedConfig = {
     FALSE,
     TRUE,
     AP_AIR_SPIN_HOLD_UP,
+    AP_ZERO_COLOR_BODY_CHIP,
+    0,
+    FALSE,
     {AP_SLOT_OWN, AP_SLOT_OWN, AP_SLOT_OWN, AP_SLOT_OWN, AP_SLOT_OWN, AP_SLOT_OWN, AP_SLOT_OWN, AP_SLOT_OWN,
      AP_SLOT_OWN, AP_SLOT_OWN, AP_SLOT_OWN, AP_SLOT_OWN, AP_SLOT_OWN, AP_SLOT_OWN, AP_SLOT_OWN},
     15,
@@ -670,6 +673,8 @@ static bool32 ApSetModBit(u8 bit) {
   return TRUE;
 }
 
+bool32 ApHitBlood(void) { return gApSeedConfig.hitBlood && !ApInDemo(); }
+
 bool32 ApHasWeaponAbility(u8 bit) {
   return (gSystemSavedata.flags[bit >> 3] & (1 << (bit & 7))) != 0;
 }
@@ -803,6 +808,11 @@ static bool32 ApGrantItem(u16 apItemID) {
   }
   if (apItemID >= AP_ITEM_IMPORT_ACCESS_FIRST && apItemID < AP_ITEM_IMPORT_ACCESS_FIRST + AP_Z2_STAGE_COUNT) {
     gApSavedata.importOpen[apItemID - AP_ITEM_IMPORT_ACCESS_FIRST] = TRUE;
+    return FALSE;
+  }
+
+  if (apItemID >= AP_ITEM_FORM_FIRST && apItemID <= AP_ITEM_FORM_LAST) {
+    gApSavedata.formOwned |= (u16)(1 << (apItemID - AP_ITEM_FORM_FIRST));
     return FALSE;
   }
 

@@ -411,7 +411,7 @@ void ApChainAttack(struct Zero* z) {
       sChain.stance = (z->s).mode[1];
       if (sChain.stance == ZERO_LADDER && (input & DPAD_RIGHT)) SET_PLAYER_XFLIP(z, TRUE);
       if (sChain.stance == ZERO_LADDER && (input & DPAD_LEFT)) SET_PLAYER_XFLIP(z, FALSE);
-      if (GetWeaponCharge(z, (z->unk_b4).status.weapons[0] != WEAPON_CHAIN) == FULL_CHARGE) {
+      if (GetWeaponCharge(z, (z->unk_b4).status.weapons[0] != WEAPON_CHAIN) == FULL_CHARGE || (z->input).ultimateCommand_22c[1] == 3) {
         sChain.timer = 5;
         setPose(z, sSpinPose[sChain.stance][0]);
         *state = CHAIN_SPIN_WIND;

@@ -667,7 +667,11 @@ static void GameLoop_OpenMenu(struct GameState* g) {
 // 0x080EEDF0
 static void GameLoop_CloseMenu(struct GameState* g) {
   if (g->mode[3] == 0) {
+#if AP
+    u8 color = GetZeroColor(g->z2);
+#else
     u8 color = ((&(g->z2)->unk_b4)->status).body;
+#endif
 
     if (FLAG(gCurStory.s.gameflags, IN_CYBERSPACE)) EnableCyberSpaceColorFilter();
     RestoreGraphicState(g);

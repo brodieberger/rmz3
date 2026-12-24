@@ -181,6 +181,11 @@ _08039E46:
 	adds r0, r4, #0
 	mov r1, sb
 	bl InitWeaponBody
+.if AP
+	adds r0, r4, #0
+	mov r1, r8
+	bl ApShieldFlyErase
+.endif
 	ldr r0, _08039EC0 @ =onHit
 	str r0, [r4, #0x24]
 	ldr r1, _08039EC4 @ =0x00006D01
@@ -556,6 +561,11 @@ _0803A126:
 	adds r0, r4, #0
 	mov r1, r8
 	bl InitWeaponBody
+.if AP
+	adds r0, r4, #0
+	mov r1, sb
+	bl ApShieldFlyErase
+.endif
 	ldr r0, _0803A1A0 @ =onHit
 	str r0, [r4, #0x24]
 	movs r1, #0x8e
@@ -909,6 +919,11 @@ _0803A3D2:
 	adds r0, r4, #0
 	mov r1, sl
 	bl InitWeaponBody
+.if AP
+	adds r0, r4, #0
+	mov r1, sb
+	bl ApShieldFlyErase
+.endif
 	mov r2, r8
 	str r2, [r4, #0x24]
 	movs r1, #0x8e

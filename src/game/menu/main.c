@@ -93,6 +93,8 @@ static void MainMenuFocusLoop_Head(struct GameState* g);
 static void MainMenuFocusLoop_Body(struct GameState* g);
 static void MainMenuFocusLoop_Foot(struct GameState* g);
 static void MainMenuFocusLoop_Escape(struct GameState* g);
+void menu_080f54a0(struct GameState* g);
+void printMainMenuString(struct GameState* g);
 
 u8 CheckUnlockedFoot(struct GameState* g, u8 r1);
 
@@ -104,7 +106,11 @@ struct Entity* CreateArmorIcons(struct GameState* g, u8 r1, u8 r2);
 
 // メインメニューで選択されているもの
 // clang-format off
+#if AP
+const MenuLoopFunc gMainMenuFocusLoops[9] = {
+#else
 const MenuLoopFunc gMainMenuFocusLoops[8] = {
+#endif
     MainMenuFocusLoop_NoFocus,
     MainMenuFocusLoop_MainWeapon,
     MainMenuFocusLoop_SubWeapon,
@@ -113,6 +119,9 @@ const MenuLoopFunc gMainMenuFocusLoops[8] = {
     MainMenuFocusLoop_Body,
     MainMenuFocusLoop_Foot,
     MainMenuFocusLoop_Escape,
+#if AP
+    ApFormFocusLoop,
+#endif
 };
 // clang-format on
 
@@ -366,8 +375,14 @@ noFoot:
   MENU->unk_20 = 0;
   CreateMenuComp1(g, 6, 0);
   MENU->enabledItems |= 0x40;
+#if AP
+  if (gApSeedConfig.legacyStages != AP_LEGACY_OFF) {
+    MENU->enabledItems |= 1 << AP_MENU_FORM;
+    ApCreateFigureTint(g);
+  }
+#endif
 
-  if (MENU->enabledItems & 0x38) {
+  if (MENU->enabledItems & (0x38 | (1 << AP_MENU_FORM))) {
     CopyBgMap(g->menuBgMap1, SELF_REL_PTR(&gBgMapOffsets[BG_ZERO_3D_0]), 12, 7);
   }
 
@@ -1449,7 +1464,46 @@ _080F4670: .4byte gVideoRegBuffer+6\n\
 }
 
 // 01 02 01 xx
-NAKED static void MainMenuLoop_Update(struct GameState* m) {
+NON_MATCH_AP static void MainMenuLoop_Update(struct GameState* g) {
+#if MODERN || AP
+  struct Zero* z = g->z2;
+  struct MenuState* m;
+
+  gMainMenuFocusLoops[g->mode[3]](g);
+  m = MENU;
+  if (m->enabledItems & (0x38 | (1 << AP_MENU_FORM))) {
+    menu_080f54a0(g);
+  }
+  StepPaletteAnimation(4);
+  if (m->portraitColor <= 5) {
+    if (m->plttAnimID == 0) {
+      if (m->portraitColor != (z->unk_b4).status.body) {
+        m->plttAnimID = m->portraitColor + 0xAB;
+        StartPaletteAnimation(m->plttAnimID, 0);
+      }
+      if (m->plttAnimID == 0) {
+        goto print;
+      }
+    }
+    if ((u8)StepPaletteAnimation(m->plttAnimID) == 3) {
+      RemovePaletteAnimation(m->plttAnimID);
+      if (m->plttAnimID <= 0xB2) {
+        m->portraitColor = (z->unk_b4).status.body;
+        m->plttAnimID = m->portraitColor + 0xB3;
+        StartPaletteAnimation(m->plttAnimID, 0);
+        StepPaletteAnimation(m->plttAnimID);
+      } else {
+        m->plttAnimID = (z->unk_b4).status.body + 0xAB;
+        StartPaletteAnimation(m->plttAnimID, 0);
+        StepPaletteAnimation(m->plttAnimID);
+        RemovePaletteAnimation(m->plttAnimID);
+        m->plttAnimID = 0;
+      }
+    }
+  }
+print:
+  printMainMenuString(g);
+#else
   asm(".syntax unified\n\
 	push {r4, r5, r6, r7, lr}\n\
 	adds r6, r0, #0\n\
@@ -1549,6 +1603,7 @@ _080F473E:\n\
 	pop {r0}\n\
 	bx r0\n\
  .syntax divided\n");
+#endif
 }
 
 // 01 02 02 xx
@@ -1659,6 +1714,9 @@ NON_MATCH_AP static void MainMenuFocusLoop_NoFocus(struct GameState* g) {
         MENU->unk_00[1] = 0;
       }
       PlaySound(SE_YES);
+    } else if (cur == AP_MENU_FORM) {
+      g->mode[3] = cur + 1;
+      PlaySound(SE_YES);
     } else if (MAY_ESCAPE_NOW) {
       g->mode[3] = cur + 1;
       PlaySound(SE_YES);
@@ -1679,7 +1737,7 @@ NON_MATCH_AP static void MainMenuFocusLoop_NoFocus(struct GameState* g) {
     return;
   }
 
-  next = u8_ARRAY_ARRAY_08386398[prev][dir];
+  next = ApMenuNext(g, prev, (u8)dir);
   if ((MENU->enabledItems >> next) & 1) {
     MENU->unk_00[0] = next;
   } else {
@@ -3165,7 +3223,83 @@ static void MainMenuFocusLoop_Escape(struct GameState* g) {
 
 // --------------------------------------------
 
-NAKED void menu_080f54a0(struct GameState* g) {
+#if AP
+static void stopFigureGlow(struct GameState* g) {
+  struct MenuState* m = MENU;
+
+  if (m->unk_00[3] == AP_FIGURE_GLOW_ALL) {
+    ApFigureOutlineOff(g);
+    RemovePaletteAnimation(0);
+    RemovePaletteAnimation(1);
+    RemovePaletteAnimation(2);
+  } else {
+    RemovePaletteAnimation(m->unk_00[3]);
+  }
+  StartPaletteAnimation(3, 0);
+  StepPaletteAnimation(3);
+  RemovePaletteAnimation(3);
+}
+#endif
+
+NON_MATCH_AP void menu_080f54a0(struct GameState* g) {
+#if MODERN || AP
+  struct MenuState* m = MENU;
+  u8 prev = m->unk_00[2] >> 3;
+  u8 pose;
+
+  if (m->unk_00[0] == AP_MENU_FORM) {
+    if (prev != 0) {
+      m->unk_00[2] += 8;
+    } else {
+      if (m->unk_00[3] != AP_FIGURE_GLOW_ALL) {
+        stopFigureGlow(g);
+        StartPaletteAnimation(0, 0);
+        StartPaletteAnimation(1, 0);
+        StartPaletteAnimation(2, 0);
+        ApFigureOutlineOn(g);
+        m->unk_00[3] = AP_FIGURE_GLOW_ALL;
+      }
+      StepPaletteAnimation(0);
+      StepPaletteAnimation(1);
+      StepPaletteAnimation(2);
+      ApFigureOutlineStep();
+    }
+  } else if ((u8)(m->unk_00[0] - 3) <= 2) {
+    if (prev != 0) {
+      m->unk_00[2] += 8;
+    } else {
+      if (m->unk_00[3] == 0xFF) {
+        m->unk_00[3] = m->unk_00[0] - 3;
+        StartPaletteAnimation(m->unk_00[3], 0);
+      } else if (m->unk_00[3] != m->unk_00[0] - 3) {
+        stopFigureGlow(g);
+        m->unk_00[3] = m->unk_00[0] - 3;
+        StartPaletteAnimation(m->unk_00[3], 0);
+      }
+      StepPaletteAnimation(m->unk_00[3]);
+    }
+  } else {
+    m->unk_00[2]++;
+    if (m->unk_00[3] != 0xFF) {
+      stopFigureGlow(g);
+      m->unk_00[3] = 0xFF;
+    }
+  }
+
+  if ((s8)m->unk_00[2] < 0) {
+    m->unk_00[2] = 0;
+  }
+  pose = m->unk_00[2] >> 3;
+  if (prev == pose) {
+    return;
+  }
+  LoadGraphic(BG_GRAPHIC(u8_ARRAY_08386378[pose]), (void*)((gVideoRegBuffer.bgcnt[1] & 0xC) << 12));
+  LoadPalette(BG_PALETTE(u8_ARRAY_08386378[pose]), 0);
+  if (u8_ARRAY_08386388[pose] != u8_ARRAY_08386388[prev]) {
+    CopyBgMap(g->menuBgMap1, SELF_REL_PTR(&gBgMapOffsets[u8_ARRAY_08386388[pose]]), 12, 7);
+    RequestBgMapTransfer(g->menuBgMap1, (void*)((gVideoRegBuffer.bgcnt[1] & 0x1F00) << 3), 0x1000);
+  }
+#else
   asm(".syntax unified\n\
 	push {r4, r5, r6, r7, lr}\n\
 	mov r7, r8\n\
@@ -3325,6 +3459,7 @@ _080F55EC: .4byte u8_ARRAY_08386388\n\
 _080F55F0: .4byte 0x00000ED8\n\
 _080F55F4: .4byte gBgMapOffsets\n\
  .syntax divided\n");
+#endif
 }
 
 // メインメニューで一番下に、 "メインでそうびしているブキ" のような文字列を表示
@@ -3341,6 +3476,12 @@ void printMainMenuString(struct GameState* g) {
 
   switch (g->mode[3]) {
     case 0: {
+#if AP
+      if (MENU->unk_00[0] == AP_MENU_FORM) {
+        PrintString(ApFormName(gApSavedata.form), 1, 0x12);
+        break;
+      }
+#endif
       if (MENU->unk_00[0] == 6) {
         if (MAY_ESCAPE_NOW) {
           PrintString(STRING(STR_MAINMENU_DESC + 6), 1, 0x12);
@@ -3424,6 +3565,13 @@ void printMainMenuString(struct GameState* g) {
       }
       break;
     }
+#if AP
+    case 8: {
+      PrintString(ApFormName(ApFormSelected()), 1, 0x12);
+      ApPrintFormInfo(ApFormSelected());
+      break;
+    }
+#endif
   }
 }
 

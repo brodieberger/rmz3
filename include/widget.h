@@ -20,7 +20,8 @@ typedef void (*WidgetFunc)(struct Widget*);
 typedef WidgetFunc WidgetRoutine[5];
 #if AP
 #define AP_WIDGET_TALLY_ICON 14
-extern const WidgetRoutine* const gWidgetFnTable[15];
+#define AP_WIDGET_FORM_TILE 15
+extern const WidgetRoutine* const gWidgetFnTable[16];
 #else
 extern const WidgetRoutine* const gWidgetFnTable[14];
 #endif

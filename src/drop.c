@@ -47,6 +47,9 @@ u32 TryDropItem(u32 table, Coords32* c) {
 
   if (FLAG(gCurStory.s.gameflags, IN_CYBERSPACE)) table = 8;
   if (FLAG(gCurStory.s.gameflags, DYLPHINA_ENABLED)) table = 5;
+#if AP
+  if (ApFormOn(AP_FORM_ENERGY)) table = 5;
+#endif
 
   for (n = 0; n < 6; n++) {
     if (rng < sItemDropRates[table][n]) {

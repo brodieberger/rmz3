@@ -49,6 +49,12 @@ NAKED struct Entity* FUN_080b2b40(u8 kind, Coords32* c, u16 r2, bool16 isDirRigh
 	lsls r3, r3, #0x10\n\
 	lsrs r3, r3, #0x10\n\
 	mov r8, r3\n\
+.if AP\n\
+	movs r4, #0\n\
+	bl ApHitBlood\n\
+	cmp r0, #0\n\
+	beq _080B2C1A\n\
+.endif\n\
 	ldr r0, _080B2BB8 @ =gVFXHeaderPtr\n\
 	ldr r0, [r0]\n\
 	bl AllocEntityLast\n\

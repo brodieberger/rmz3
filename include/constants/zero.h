@@ -13,6 +13,8 @@
 #define ZERO_COLOR_PROTO 6
 #define ZERO_COLOR_ULTIMATE 7
 #define ZERO_COLOR_OMEGA 8
+#define ZERO_COLOR_PINK 9
+#define ZERO_COLOR_VIOLET 10
 
 #define ZERO_INPUT_PRESS_JUMP (1 << 0)  // ジャンプボタンがOFF->ON
 #define ZERO_INPUT_JUMP (1 << 1)

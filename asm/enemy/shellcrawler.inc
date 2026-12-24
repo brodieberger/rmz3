@@ -1881,7 +1881,7 @@ _08096C24: .4byte gEnemyFnTable
 
 	thumb_func_start FUN_08096c28
 FUN_08096c28: @ 0x08096C28
-.if REGION_US
+.if REGION_US && !HIT_BLOOD
 	push	{r4, r5, r6, lr}
 	sub	sp, #8
 	adds	r4, r0, #0

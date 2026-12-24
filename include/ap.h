@@ -163,6 +163,33 @@ Archipelago stuff. This file and ap.c is growing absolutely huge and could proba
 #define AP_FORM_ACTIVE 5
 #define AP_FORM_X 6
 #define AP_FORM_COUNT 7
+#define AP_FORM_PROTO 7
+#define AP_FORM_ULTIMATE 8
+#define AP_ITEM_FORM_FIRST 232
+#define AP_ITEM_FORM_LAST 240
+/* Status screen cursor on figure */
+#define AP_MENU_FORM 7
+#define AP_FIGURE_GLOW_ALL 8
+struct GameState;
+u8 ApMenuNext(struct GameState* g, u8 prev, u8 dir);
+void ApFigureOutlineOn(struct GameState* g);
+void ApFigureOutlineStep(void);
+void ApFigureOutlineOff(struct GameState* g);
+void ApFormFocusLoop(struct GameState* g);
+void ApCreateFigureTint(struct GameState* g);
+u8 ApFormSelected(void);
+void ApPrintFormInfo(u8 form);
+const char_t* ApFormName(u8 form);
+bool32 ApFormOn(u8 form);
+u8 ApZeroColor(u8 chip);
+s8 ApFormBusterBonus(void);
+s8 ApFormSaberBonus(void);
+s8 ApFormRodBonus(void);
+s8 ApFormShieldBonus(void);
+u8 ApFormFirstSlash(void);
+s16 ApFormComboLv(void);
+u8 ApFormNextSlash(u8 presses);
+u8 ApFormHardness(void);
 #define AP_IMPORT_ELF_COUNT 28
 #define AP_PICKUP_PLACE_NONE 0xFF
 #define ApPickupIsLocation(kind) ((kind) <= ITEM_EXLIFE)
@@ -359,6 +386,9 @@ struct ApSeedConfig {
   u8 randomEnemies;    // the enemy randomizer is enabled
   u8 doubleTapDash;    // tapping left or right twice dashes
   u8 airSpinSlash;     // AP_AIR_SPIN_*, what starts the air spin slash
+  u8 zeroColor;        // AP_ZERO_COLOR_*
+  u8 zeroFixedColor;   // ZERO_COLOR_*
+  u8 hitBlood;         // JP red hit sparks
   u8 slotImport[AP_SLOT_COUNT];  // import in each Zero 3 stage's slot, by stage ID - 1, or AP_SLOT_OWN
   u8 requiredStages;   // Stages cleared at finalStageRank to open the final stage
   u16 totalChecks;     // this seed's locations, for the congratulations screen
@@ -385,6 +415,11 @@ struct ApSeedConfig {
 #define AP_AIR_SPIN_JUMP_SLASH 1
 #define AP_AIR_SPIN_DOUBLE_TAP 2
 
+/* Zero's color. Set by player option. */
+#define AP_ZERO_COLOR_BODY_CHIP 0
+#define AP_ZERO_COLOR_FORM 1
+#define AP_ZERO_COLOR_FIXED 2
+
 /* What SELECT does. Set by player option. */
 #define AP_SELECT_CYCLE_SUB_WEAPON 0
 #define AP_SELECT_CYCLE_MAIN_WEAPON 1
@@ -393,7 +428,7 @@ struct ApSeedConfig {
 #define AP_SELECT_CYCLE_FOOT_CHIP 4
 #define AP_SELECT_USE_SUBTANK 5
 
-static_assert(sizeof(struct ApSeedConfig) == 100);
+static_assert(sizeof(struct ApSeedConfig) == 104);
 
 /*
   Cost of each shop item. Inserted into ROM when AP world generates
@@ -470,6 +505,8 @@ struct ApSavedata {
   u8 chainLevel;                   // Progressive Chain Rod copies
   u8 formCount[AP_FORM_COUNT];     // toward each form's location, stops at its goal
   u16 deaths;                      // for the congratulations screen
+  u16 formOwned;                   // AP_FORM_ bits
+  u8 form;                         // 0 Normal, else AP_FORM_ + 1
 };
 extern struct ApSavedata gApSavedata;
 void ApClearSavedata(void);
@@ -531,6 +568,7 @@ void ApImportLeaperKilled(const Coords32* at);
 void ApImportTreeFrogKilled(const Coords32* at);
 void ApCountForm(u8 form);
 struct Body;
+void ApShieldFlyErase(struct Body* b, struct Zero* z);
 void ApCountFormKill(const struct Body* killer);
 struct StageRun;
 s16 ApImportUpdate(struct StageRun* p);
@@ -554,7 +592,8 @@ bool32 ApTakeMissionRerun(u8 stageID);
 bool32 ApInMissionRerun(void);
 u8 ApUpdateStageRank(u8 stageID, u8 missionRank);
 u8 ApStageBestRank(u8 stageID);
-bool32 ApHasWeaponAbility(u8 bit);  
+bool32 ApHasWeaponAbility(u8 bit);
+bool32 ApHitBlood(void);
 u8 ApChargeTier(u8 weapon);         
 u8 ApWeaponLevel(u8 weapon);
 void ApPrintWeaponStars(u8 weapon);
@@ -588,6 +627,9 @@ bool32 ApServerChecked(u16 locationID);
 #define AP_CHAR_STAR_FULL 0xE6
 #define AP_CHAR_STAR_EMPTY 0xE7
 #define AP_CHAR_END 0xFF
+#define AP_CHAR_LF 0xFC
+#define AP_CHAR_RED 0xF2
+#define AP_CHAR_RED_END 0xF1
 char_t* ApPutNumber(char_t* p, u8 n);
 bool32 ApLocationFound(u16 locationID);
 u16 ApStageClearLocation(u8 stageID);

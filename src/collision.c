@@ -4,6 +4,11 @@
 #include "mod.h"
 #include "story.h"
 
+#if AP
+#include "ap.h"
+#include "zero.h"
+#endif
+
 // いわゆる AABB の重なり判定　と 重なり判定後の処理
 // 壁(地形)のコリジョンと区別しやすいように hitbox.c とかに名前変えたほうがいい？
 
@@ -386,8 +391,8 @@ _080075BC: .4byte gCollisionManager\n\
       例: (r0, r1) = (0x030058F8, 0x02037CD4)
     返り値: 実際のダメージ
 */
-NON_MATCH u16 CalcDamage(struct Body* a, struct Body* d) {
-#if MODERN || CBODY
+NON_MATCH_AP u16 CalcDamage(struct Body* a, struct Body* d) {
+#if MODERN || AP || CBODY
   const struct Collision* processing = d->processing;
   const u8 hardness = processing->hardness | d->hardness;
 
@@ -401,6 +406,10 @@ NON_MATCH u16 CalcDamage(struct Body* a, struct Body* d) {
       }
       if (hardness & HARDNESS_WEAK) damage *= 2;
       if (hardness & LITTLE_HARD) damage = (damage << 1) / 3;
+#if AP
+      // Erase and Ultimate take 5/6 damage.
+      if (d->parent == pZero && (ApFormOn(AP_FORM_ERASE) || ApFormOn(AP_FORM_ULTIMATE))) damage = (damage * 5 + 3) / 6;
+#endif
       if (damage == 0) damage = 1;
       return damage;
     }

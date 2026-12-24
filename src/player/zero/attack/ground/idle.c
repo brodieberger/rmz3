@@ -208,6 +208,34 @@ static void throw_blade(struct Zero* z);
 static void split_heavens(struct Zero* z);
 static void saber_8(struct Zero* z);
 
+#if AP
+static void ap_slash(struct Zero* z, u8 routine) {
+  (z->unk_b4).attackState8[1] = routine;
+  (z->unk_b4).attackState8[2] = 0;
+  switch (routine) {
+    case 1: triple_slash_1st(z); break;
+    case 2: triple_slash_2nd(z); break;
+    case 3: triple_slash_3rd(z); break;
+    case 5: slash_up(z); break;
+    case 6: throw_blade(z); break;
+  }
+}
+
+static bool32 ap_next_slash(struct Zero* z) {
+  u8 next;
+  if (((z->unk_b4).status.menuZeroColor == MZC_HARD) || ((z->s).motion.cmdIdx < 4)) return FALSE;
+  next = ApFormNextSlash(z->tripleSlashCounter);
+  if (next == 0) return FALSE;
+  if (next == 3 && ((z->input).val & ZERO_INPUT_DPAD_UP) && isElfUsed_2(z, ELF_LIZETUS)) {
+    next = 5;
+  } else if (next == 3 && ((z->input).val & ZERO_INPUT_DPAD_DOWN) && isElfUsed_2(z, ELF_COTTUS)) {
+    next = 6;
+  }
+  ap_slash(z, next);
+  return TRUE;
+}
+#endif
+
 // 0x0802d374
 void onSaber_GroundIdle(struct Zero* z) {
   // clang-format off
@@ -241,8 +269,8 @@ void onSaber_GroundIdle(struct Zero* z) {
 }
 
 // 0x0802d3d0
-NON_MATCH static void handle_saber_input(struct Zero* z) {
-#if MODERN || CBODY
+NON_MATCH_AP static void handle_saber_input(struct Zero* z) {
+#if MODERN || AP || CBODY
   u8 charge;
   struct Zero_b4* b4 = &(z->unk_b4);
 
@@ -279,9 +307,13 @@ NON_MATCH static void handle_saber_input(struct Zero* z) {
     return;
   }
 
+#if AP
+  ap_slash(z, ApFormFirstSlash());
+#else
   (z->unk_b4).attackState8[1] = 1;
   (z->unk_b4).attackState8[2] = 0;
   triple_slash_1st(z);
+#endif
 #else
   INCCODE("asm/wip/handle_saber_input_idle.inc");
 #endif
@@ -312,13 +344,12 @@ static void triple_slash_1st(struct Zero* z) {
 
   b4 = &(z->unk_b4);
 #if AP
-  if (!ApHasWeaponAbility(AP_MOD_SABER_SLASH2)) {
-    if (IsSpriteAnimEnd(z)) {
-      (z->unk_b4).attackState8[0] = 0;
-      SetSpriteAnimation(z, GetDefaultMotion(z));
-    }
-    return;
+  if (ap_next_slash(z)) return;
+  if (IsSpriteAnimEnd(z)) {
+    (z->unk_b4).attackState8[0] = 0;
+    SetSpriteAnimation(z, GetDefaultMotion(z));
   }
+  return;
 #endif
   if ((((b4->status).menuZeroColor != MZC_HARD) && ((z->s).motion.cmdIdx >= 4)) && (z->tripleSlashCounter > 0)) {
     (z->unk_b4).attackState8[1] = 2;
@@ -346,13 +377,12 @@ static void triple_slash_2nd(struct Zero* z) {
   }
 
 #if AP
-  if (!ApHasWeaponAbility(AP_MOD_SABER_SLASH3)) {
-    if (IsSpriteAnimEnd(z)) {
-      (z->unk_b4).attackState8[0] = 0;
-      SetSpriteAnimation(z, GetDefaultMotion(z));
-    }
-    return;
+  if (ap_next_slash(z)) return;
+  if (IsSpriteAnimEnd(z)) {
+    (z->unk_b4).attackState8[0] = 0;
+    SetSpriteAnimation(z, GetDefaultMotion(z));
   }
+  return;
 #endif
   if (((z->s).motion.cmdIdx >= 4) && (z->tripleSlashCounter > 1)) {
     if (((&z->input)->val & ZERO_INPUT_DPAD_UP) && isElfUsed_2(z, ELF_LIZETUS)) {

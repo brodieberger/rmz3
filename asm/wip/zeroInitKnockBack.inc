@@ -36,6 +36,13 @@ _0802BD66:
 	lsls r0, r0, #0x18
 	lsrs r2, r0, #0x18
 	cmp r2, #0
+.if AP
+	bne _0802BD82
+	movs r0, #2
+	bl ApFormOn
+	movs r2, #0
+	cmp r0, #0
+.endif
 	beq _0802BDAC
 _0802BD82:
 	movs r0, #0x91

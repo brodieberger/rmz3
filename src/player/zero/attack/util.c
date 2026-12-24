@@ -126,12 +126,20 @@ NON_MATCH bool8 IsAttackOK(struct Zero* z, weapon_t* w) {
 }
 
 static bool8 isBusterOK(struct Zero* z) {
+#if AP
+  u8 max = 3;
+  if (ApFormOn(AP_FORM_ENERGY)) max = 2;
+  if (ApFormOn(AP_FORM_X)) max = 4;
+  if (isElfUsed_2(z, ELF_SHUTHAS)) max++;
+  return z->bulletCount < max;
+#else
   if (isElfUsed_2(z, ELF_SHUTHAS)) {
     if (z->bulletCount > 3) return FALSE;
   } else {
     if (z->bulletCount > 2) return FALSE;
   }
   return TRUE;
+#endif
 }
 
 static bool8 isSaberOK(void* _) { return TRUE; }
@@ -267,6 +275,9 @@ NON_MATCH_AP u8 GetWeaponCharge(struct Zero* z, bool8 isSubWeapon) {
   if (kind > maxKind) {
     kind = maxKind;
   }
+  if (ApFormOn(AP_FORM_PROTO) && isNotShield) {
+    kind = NO_CHARGE;
+  }
 #endif
   return kind;
 #else
@@ -293,6 +304,9 @@ bool8 Is1000Slash(struct Zero* z) {
 
 u8 CalcBusterBonus(struct Zero* z) {
   u8 bonus = isElfUsed_2(z, ELF_BUSRAS) != 0;
+#if AP
+  bonus += ApFormBusterBonus();
+#endif
   if (FLAG(gSystemSavedata.flags, MOD_BUSTER_ATK3)) return bonus + 3;
   if (FLAG(gSystemSavedata.flags, MOD_BUSTER_ATK2)) return bonus + 2;
   if (FLAG(gSystemSavedata.flags, MOD_BUSTER_ATK1)) return bonus + 1;
@@ -301,6 +315,9 @@ u8 CalcBusterBonus(struct Zero* z) {
 
 u8 CalcSaberBonus(struct Zero* z) {
   u8 bonus = isElfUsed_2(z, ELF_SABRAS) != 0;
+#if AP
+  bonus += ApFormSaberBonus();
+#endif
   if (FLAG(gSystemSavedata.flags, MOD_SABER_ATK3)) return bonus + 3;
   if (FLAG(gSystemSavedata.flags, MOD_SABER_ATK2)) return bonus + 2;
   if (FLAG(gSystemSavedata.flags, MOD_SABER_ATK1)) return bonus + 1;
@@ -310,6 +327,9 @@ u8 CalcSaberBonus(struct Zero* z) {
 // エルフや改造カードなどでリコイルロッドの攻撃力がどれだけ上がっているかを求める
 u8 CalcRodBonus(struct Zero* z) {
   u8 bonus = isElfUsed_2(z, ELF_RODERAS) != 0;
+#if AP
+  bonus += ApFormRodBonus();
+#endif
   if (FLAG(gSystemSavedata.flags, MOD_ROD_ATK3)) return bonus + 3;
   if (FLAG(gSystemSavedata.flags, MOD_ROD_ATK2)) return bonus + 2;
   if (FLAG(gSystemSavedata.flags, MOD_ROD_ATK1)) return bonus + 1;
@@ -318,6 +338,9 @@ u8 CalcRodBonus(struct Zero* z) {
 
 u8 CalcShieldBonus(struct Zero* z) {
   u8 bonus = isElfUsed_2(z, ELF_BOOMERAS) != 0;
+#if AP
+  bonus += ApFormShieldBonus();
+#endif
   if (FLAG(gSystemSavedata.flags, MOD_SHIELD_ATK3)) return bonus + 3;
   if (FLAG(gSystemSavedata.flags, MOD_SHIELD_ATK2)) return bonus + 2;
   if (FLAG(gSystemSavedata.flags, MOD_SHIELD_ATK1)) return bonus + 1;

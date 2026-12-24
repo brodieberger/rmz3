@@ -468,6 +468,11 @@ s16 CalcDx(struct Zero* z) {
   if (((b4->status).foot == FOOT_CHIP_QUICK) || ((b4->status).foot == FOOT_CHIP_ULTIMA) || (IsElfUsed(z, ELF_BALETTE))) {
     dx = PIXEL(2) + (PIXEL(1) / 2);
   }
+#if AP
+  if (ApFormOn(AP_FORM_ACTIVE)) dx = PIXEL(2) + (PIXEL(1) / 2);
+  if (ApFormOn(AP_FORM_X) || ApFormOn(AP_FORM_RISE) || ApFormOn(AP_FORM_ULTIMATE)) dx += PIXEL(1) / 4;
+  if (ApFormOn(AP_FORM_ENERGY) || ApFormOn(AP_FORM_POWER)) dx -= PIXEL(1) / 4;
+#endif
 
   if (z->slow != 0) {
     return ((dx * (s32)(0x100 - z->slow)) >> 8) >> z->antlion;
@@ -551,7 +556,11 @@ u8 GetZeroColor(struct Zero* z) {
   u8 c = (b4->status).menuZeroColor;
   if (c == MZC_ULTIMATE) return BODY_CHIP_ULTIMA;
   if (c == MZC_HARD) return BODY_CHIP_PROTO;
+#if AP
+  return ApZeroColor((b4->status).body);
+#else
   return (b4->status).body;
+#endif
 }
 
 void InstantlyKilling(struct Zero* z) {

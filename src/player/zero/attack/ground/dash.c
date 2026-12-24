@@ -334,6 +334,12 @@ static void handle_saber_input(struct Zero* z) {
         (z->unk_b4).attackState8[1] = 2;
         (z->unk_b4).attackState8[2] = 0;
         gale_attack(z);
+#if AP
+      } else if (ApFormOn(AP_FORM_ACTIVE)) {
+        (z->unk_b4).attackState8[1] = 3;
+        (z->unk_b4).attackState8[2] = 0;
+        dash_rolling_saber(z);
+#endif
       } else {
         (z->unk_b4).attackState8[1] = 1;
         (z->unk_b4).attackState8[2] = 0;
@@ -499,6 +505,13 @@ _0802F2FE:\n\
 	bl isElfUsed_2\n\
 	lsls r0, r0, #0x18\n\
 	cmp r0, #0\n\
+.if AP\n\
+	bne 1f\n\
+	movs r0, #5\n\
+	bl ApFormOn\n\
+	cmp r0, #0\n\
+1:\n\
+.endif\n\
 	beq _0802F334\n\
 	movs r0, #0\n\
 	strb r0, [r5]\n\

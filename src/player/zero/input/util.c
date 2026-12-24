@@ -1060,6 +1060,13 @@ _080335CA:\n\
 	mov r2, sl\n\
 	ldrb r0, [r2, #0x1a]\n\
 	cmp r0, #2\n\
+.if AP\n\
+	beq 1f\n\
+	movs r0, #8\n\
+	bl ApFormOn\n\
+	cmp r0, #1\n\
+1:\n\
+.endif\n\
 	bne _080335F0\n\
 	adds r0, r6, #0\n\
 	bl ultimate_command_080339a8\n\

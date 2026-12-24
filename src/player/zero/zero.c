@@ -1,5 +1,6 @@
 #include "zero.h"
 
+#include "ap.h"
 #include "cyberelf.h"
 #include "element.h"
 #include "global.h"
@@ -128,8 +129,8 @@ NON_MATCH static void Zero_Init(struct Zero* z) {
 }
 
 // 0x080292c0
-NON_MATCH static void Zero_Update(struct Zero* z) {
-#if MODERN || CBODY
+NON_MATCH_AP static void Zero_Update(struct Zero* z) {
+#if MODERN || AP || CBODY
   s32 x = (z->s).coord.x;
   s32 y = (z->s).coord.y;
 
@@ -310,6 +311,9 @@ NON_MATCH static void Zero_Update(struct Zero* z) {
       LoadZeroPalette(&z->s, GetZeroColor(z));
     }
   }
+#if AP
+  (z->body).hardness = ApFormHardness();
+#endif
 
   if (((z->s).mode[1] != ZERO_DOOR_2D) && ((z->s).mode[1] != ZERO_DOOR_3D) && ((z->s).mode[1] != ZERO_TELEPORT)) {
     if (PushoutByBorder(z, &gZeroRanges[z->posture], TRUE)) {

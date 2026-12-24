@@ -19,11 +19,12 @@ extern const WidgetRoutine gDiskModalBorderRoutine;
 extern const WidgetRoutine gMenuComp13Routine;
 #if AP
 extern const WidgetRoutine gApTallyIconRoutine;
+extern const WidgetRoutine gApFormTileRoutine;
 #endif
 
 // clang-format off
 #if AP
-const WidgetRoutine *const gWidgetFnTable[15] = {
+const WidgetRoutine *const gWidgetFnTable[16] = {
 #else
 const WidgetRoutine *const gWidgetFnTable[14] = {
 #endif
@@ -43,6 +44,7 @@ const WidgetRoutine *const gWidgetFnTable[14] = {
   [13] = &gMenuComp13Routine,
 #if AP
   [AP_WIDGET_TALLY_ICON] = &gApTallyIconRoutine,
+  [AP_WIDGET_FORM_TILE] = &gApFormTileRoutine,
 #endif
 };
 // clang-format on

@@ -250,7 +250,7 @@ static void handle_saber_input(struct Zero* z) {
     bool32 spin = FALSE;
     if (gApSeedConfig.airSpinSlash == AP_AIR_SPIN_HOLD_UP) spin = (z->input).val & ZERO_INPUT_DPAD_UP;
     if (gApSeedConfig.airSpinSlash == AP_AIR_SPIN_JUMP_SLASH) spin = !((z->input).val & (ZERO_INPUT_DPAD_UP | ZERO_INPUT_DPAD_DOWN));
-    if (spin && isElfUsed_2(z, ELF_MALTHAS)) {
+    if ((spin && isElfUsed_2(z, ELF_MALTHAS)) || (ApFormOn(AP_FORM_ACTIVE) && !((z->input).val & ZERO_INPUT_DPAD_DOWN))) {
 #else
     if (((&z->input)->val & ZERO_INPUT_DPAD_UP) && (isElfUsed_2(z, ELF_MALTHAS))) {
 #endif
@@ -273,9 +273,13 @@ static void handle_saber_input(struct Zero* z) {
 }
 
 #if AP
-static bool32 doubleTapped(struct Zero* z) {
+static bool32 saberPressed(struct Zero* z) {
   u32 press = (z->unk_b4).status.weapons[0] == WEAPON_SABER ? ZERO_INPUT_PRESS_MAIN_WEAPON : ZERO_INPUT_PRESS_SUB_WEAPON;
-  return gApSeedConfig.airSpinSlash == AP_AIR_SPIN_DOUBLE_TAP && ((z->input).val & press) && isElfUsed_2(z, ELF_MALTHAS);
+  return ((z->input).val & press) != 0;
+}
+
+static bool32 doubleTapped(struct Zero* z) {
+  return gApSeedConfig.airSpinSlash == AP_AIR_SPIN_DOUBLE_TAP && saberPressed(z) && isElfUsed_2(z, ELF_MALTHAS);
 }
 #endif
 
@@ -441,7 +445,17 @@ static void air_rolling_saber(struct Zero* z) {
   }
 
   KeepMotion(z, MOTION(DM026_ZERO_SABER_AIR_ROLLING, 0x00));
+#if AP
+  // Mashing keeps Active spinning.
+  if (ApFormOn(AP_FORM_ACTIVE) && saberPressed(z)) (z->unk_b4).attackState8[2] = 2;
+#endif
   if (IsSpriteAnimEnd(z)) {
+#if AP
+    if ((z->unk_b4).attackState8[2] == 2) {
+      (z->unk_b4).attackState8[2] = 0;
+      return;
+    }
+#endif
     if ((z->input).val & DPAD_DOWN) {
       (z->unk_b4).attackState8[1] = 2;
       (z->unk_b4).attackState8[2] = 0;

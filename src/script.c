@@ -174,7 +174,11 @@ void CreateScriptEntity(u8 n, struct ScriptEntityTemplate* template) {
         pZero2 = (struct Zero*)e;
         gHUD.z = (struct Zero*)e;
         LoadZeroStatus((struct Zero*)e, &gGameState.save.status);
+#if AP
+        LoadZeroPalette(e, GetZeroColor((struct Zero*)e));
+#else
         LoadZeroPalette(e, ((&((struct Zero*)e)->unk_b4)->status).body);
+#endif
       }
       if (n == 1) CLEAR_FLAG(gCurStory.s.gameflags, TIME_ELF_ENABLED);
     }

@@ -34,6 +34,8 @@ SECTIONS {
       src/ap_congrats.o (ewram_data);
       src/ap_sheets.o (ewram_data);
       src/ap_save.o (ewram_data);
+      src/ap_form.o (ewram_data);
+      src/ap_form_effect.o (ewram_data);
       __ap_ewram_end = .;
     } >ewram = 0x00
 
@@ -266,8 +268,13 @@ SECTIONS {
 		src/ap_import.o (.text);
 		src/ap_import.o (.rodata);
 		src/ap_save.o (.text);
+		src/ap_form.o (.text);
+		src/ap_form.o (.rodata);
+		src/ap_form_effect.o (.text);
+		src/ap_form_effect.o (.rodata);
 		src/ap_import_stages.o (.rodata);
 		src/data/texts/ap_import.o (.rodata);
+		src/data/texts/ap_form.o (.rodata);
 		INCLUDE "linker/ap_imports.txt"
 		src/data/ap_z2_songs.o (.rodata);
 		src/data/ap_import_stages.o (.rodata);
