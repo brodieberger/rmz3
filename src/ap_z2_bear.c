@@ -196,6 +196,7 @@ static void Bear_Die(struct Bear* p) {
   if (s->mode[2] == 0) {
     dropPart(p);
     if ((p->body).status & BODY_STATUS_SLASHED) {
+      ApImportBlood(s->coord.x, s->coord.y - 0x2900, p->_bc[0]);
       SetMotion(s, BEAR(12));
       s->d.x = facingRight(s) ? 64 : -64;
       s->unk_coord.x = facingRight(s) ? -1 : 1;

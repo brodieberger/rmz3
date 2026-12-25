@@ -410,6 +410,7 @@ static void Signaloid_Die(struct Signaloid* p) {
   struct Entity* s = &p->s;
   if (s->mode[2] == 0) {
     s->mode[1] = ((p->body).status & BODY_STATUS_SLASHED) ? DEATH_CUT : DEATH_EXPLODE;
+    if (s->mode[1] == DEATH_CUT) ApImportBlood(s->coord.x, s->coord.y - 0x1400, p->hitFromRight);
     EXIT_BODY(p);
     s->mode[2]++;
   }

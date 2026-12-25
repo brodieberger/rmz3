@@ -159,7 +159,10 @@ static void Ship_Update(struct Ship* p) {
 
   if (status & BODY_STATUS_DEAD) {
     u8 kind = SHIP_EXPLODE;
-    if (status & BODY_STATUS_SLASHED) kind = (status & BODY_STATUS_B15) ? SHIP_CUT_HARD : SHIP_CUT;
+    if (status & BODY_STATUS_SLASHED) {
+      ApImportBlood(s->coord.x, s->coord.y, p->hitFromRight);
+      kind = (status & BODY_STATUS_B15) ? SHIP_CUT_HARD : SHIP_CUT;
+    }
     SET_ENEMY_ROUTINE(p, ENTITY_DIE);
     s->mode[1] = kind;
     s->mode[2] = 0;

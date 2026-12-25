@@ -427,6 +427,7 @@ static void Eye_Die(struct Eye* p) {
       if ((p->body).status & BODY_STATUS_SLASHED) {
         // Shell falls off, eye drops after it
         s->work[2] = 32;
+        ApImportBlood(s->coord.x, s->coord.y, p->zeroDx > 0);
         createShell(p);
         SetMotion(s, ANIM_CUT);
         EXIT_BODY(p);

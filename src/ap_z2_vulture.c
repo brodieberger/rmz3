@@ -767,6 +767,7 @@ static void Vulture_Die(struct Vulture* p) {
     case VULTURE_CUT_HARD:  // 0x0807ff4c
       if (s->mode[2] == 0) {
         SetMotion(s, ANIM(12));
+        ApImportBlood(s->coord.x, s->coord.y - 0x800, s->work[3]);
         wasPerched = s->mode[3] == VULTURE_PERCHED || s->mode[3] == VULTURE_LANDED || s->mode[3] == VULTURE_PREEN;
         if (s->mode[1] == VULTURE_CUT) {
           s->d.x = (1 - 2 * s->work[3]) * (128 + (RANDOM(RNG_0202f388) >> 7 & 0x1FF));

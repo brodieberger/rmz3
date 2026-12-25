@@ -841,6 +841,7 @@ static void Crab_Die(struct Crab* p) {
   if (s->mode[2] == 0) {
     s32 side = 2 * FACING_RIGHT(p) - 1;
     SetMotion(s, ANIM(18));
+    ApImportBlood(s->coord.x, s->coord.y - 0x800, s->work[3]);
     if (solid(s->coord.x, s->coord.y + PIXEL(2))) {
       s->mode[2] = 1;
       s->coord.y = FUN_08009f6c(s->coord.x, s->coord.y);

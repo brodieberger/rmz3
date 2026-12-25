@@ -28,6 +28,7 @@ extern const VFXRoutine* const gVFXFnTable[VFX_COUNT];
 void DeleteVFX(struct Entity* p);
 
 struct Entity* CreateSmoke(u8 kind, Coords32* c);
+struct Entity* FUN_080b2b40(u8 kind, Coords32* c, u16 r2, bool16 isDirRight);
 struct VFX* CreateChargeEffect(struct Zero* z, struct VFX* v, u8 r2);
 void CreateParticle(Coords32* c, u8 action, bool8 isRight);
 void oz_080b3820(Coords32* omegaCoord, bool8 isRight);

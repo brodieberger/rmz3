@@ -516,6 +516,7 @@ static void Carryarm_Die(struct Carryarm* p) {
   switch (s->mode[1]) {
     case DEATH_CARRYARM:
       if ((p->cut & 3) == 1) {
+        ApImportBlood(s->coord.x + PIXEL(4) - (p->zeroSide > 0 ? PIXEL(8) : 0), s->coord.y - PIXEL(16), p->zeroSide > 0);
         SetMotion(s, ANIM_LOWER_HALF);
         createHalf(s, DEBRIS_UPPER_HALF);
         s->renderPrio = 25;
@@ -541,6 +542,7 @@ static void Carryarm_Die(struct Carryarm* p) {
 
     case DEATH_SPIKING:
       if ((p->cut & 3) == 1) {
+        ApImportBlood(s->coord.x + PIXEL(4) - (p->zeroSide > 0 ? PIXEL(8) : 0), s->coord.y - PIXEL(16), p->zeroSide > 0);
         SetMotion(s, ANIM_SPIKING_LOWER_HALF);
         createHalf(s, DEBRIS_SPIKING_UPPER_HALF);
         s->work[2] = 24;
@@ -673,6 +675,8 @@ static void CrateCarrier_Update(struct Carryarm* p) {
     s->d.y = 0;
     if (gScore.enemyCount < 9999) gScore.enemyCount++;
     TryDropZakoDisk((struct Enemy*)p, &s->coord);
+    // Hard cut splashes too
+    if ((p->cut & 3) == 3) ApImportBlood(s->coord.x + PIXEL(4) - (p->zeroSide > 0 ? PIXEL(8) : 0), s->coord.y - PIXEL(16), p->zeroSide > 0);
     SET_ENEMY_ROUTINE(p, ENTITY_DIE);
     s->mode[1] = DEATH_CARRYARM;
     Carryarm_Die(p);

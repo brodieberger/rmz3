@@ -133,6 +133,7 @@ static void Cannon_Update(struct Cannon* p) {
   if (status & BODY_STATUS_DEAD) {
     SET_ENEMY_ROUTINE(p, ENTITY_DIE);
     s->mode[1] = (status & BODY_STATUS_SLASHED) ? 1 : 0;
+    if (s->mode[1]) ApImportBlood(s->coord.x + ((s->flags & X_FLIP) ? 0x1100 : -0x1100), s->coord.y - 0x1000, p->hitFromRight);
     EXIT_BODY(p);
     Cannon_Die(p);
     return;

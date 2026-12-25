@@ -845,6 +845,7 @@ static void cut(struct Wolf* p) {
       face(p, right);
       setPriority(p, 2);
       SetMotion(s, ANIM(6));
+      ApImportBlood(s->coord.x, s->coord.y - 0x1000, p->hitFromX > 0);
       s->d.x += 128 - (p->hitFromX > 0 ? 256 : 0);
       createHalf(p);
       s->work[2] = 20;

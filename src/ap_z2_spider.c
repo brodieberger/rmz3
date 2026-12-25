@@ -1101,7 +1101,11 @@ static void Spider_Die(struct Spider* p) {
       if (s->d.y > 0x6FF) s->d.y = 0x700;
       s->coord.x += s->d.x;
       s->coord.y += s->d.y;
-      if (s->work[2] == 0 && land(p) == 2) s->work[2] = 24;
+      if (s->work[2] == 0) {
+        ApImportBlood(s->coord.x + sCentre[s->work[0] & 3].x, s->coord.y + sCentre[s->work[0] & 3].y - (s->work[3] << 12),
+                      p->ceilingY >= 0);
+      }
+      if (land(p) == 2) s->work[2] = 24;
       if (s->work[2] & 2) {
         s->flags |= DISPLAY;
       } else {

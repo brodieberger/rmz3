@@ -1403,6 +1403,7 @@ static void Panter_Die(struct Panter* p) {
     } else {
       PlaySound(SE_LIGHT);
       SetSpriteAnimation(p, PANTER(6));
+      ApImportBlood(s->coord.x, s->coord.y - 0x1800, s->work[3]);
       s->unk_2c = ApZ2CreatePanterHalf(s, &s->coord, right);
       s->d.x = 72;
     }

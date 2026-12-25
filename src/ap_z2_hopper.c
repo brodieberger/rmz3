@@ -501,6 +501,7 @@ static void Hopper_CutInHalf(struct Hopper* p) {
       }
       s->mode[2] = 1;
     }
+    ApImportBlood(s->coord.x, s->coord.y - 0x800, s->work[3]);
     s->work[2] = 0;
   }
 

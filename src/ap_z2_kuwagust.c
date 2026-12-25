@@ -289,6 +289,7 @@ static void Kuwagust_Die(struct Kuwagust* p) {
     stopWind(p);
     p->part = NULL;
     if ((p->body).status & BODY_STATUS_SLASHED) {
+      ApImportBlood(s->coord.x, s->coord.y - 0x2900, p->hitFromRight);
       SetMotion(s, KUW(5));
       s->d.x = facingRight(s) ? 64 : -64;
       s->unk_coord.x = facingRight(s) ? -1 : 1;

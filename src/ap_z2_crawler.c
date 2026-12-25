@@ -453,6 +453,7 @@ static void Crawler_Die(struct Crawler* p) {
     SetMotion(s, ANIM(3));
     if (p->orient >= 2 && p->orient <= 4) SET_YFLIP(p, TRUE);
     createBit(&s->coord, s->mode[1], s->work[3] ^ 1, yflipped(p));
+    ApImportBlood(s->coord.x, s->coord.y + (yflipped(p) ? 0x1600 : -0x1600), s->work[3]);
     s->work[2] = 0;
     s->mode[2]++;
   }

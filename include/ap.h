@@ -16,13 +16,13 @@ Archipelago stuff. This file and ap.c is growing absolutely huge and could proba
 */
 /* Spells 'APZ3'. ApInit writes it once the mailbox is ready. */
 #define AP_READY 0x335A5041u
-#define AP_VERSION 26
+#define AP_VERSION 27
 
 /*
   Highest location ID the AP World defines
   Bit N of checkedLocations means location N has been checked.
 */
-#define AP_MAX_LOCATION_ID 792
+#define AP_MAX_LOCATION_ID 944
 #define AP_CHECKED_LOCATION_BYTES ((AP_MAX_LOCATION_ID / 8) + 1)
 
 /*
@@ -44,7 +44,7 @@ Archipelago stuff. This file and ap.c is growing absolutely huge and could proba
   the server's save of that location.
 */
 #define AP_SHOP_SLOTS_MAX 90
-#define AP_SHOP_LOCATION_FIRST 703
+#define AP_SHOP_LOCATION_FIRST 704
 
 #define AP_ITEM_INBOX_LEN 16
 #define AP_ITEM_INBOX_MASK (AP_ITEM_INBOX_LEN - 1)
@@ -57,9 +57,9 @@ Archipelago stuff. This file and ap.c is growing absolutely huge and could proba
 #define AP_LOC_SUBTANK_1 221
 #define AP_LOC_SUBTANK_2 222
 /* Legacy stages' sub tanks: Forest of Dysis's, then Forest of Notus's */
-#define AP_LOC_IMPORT_SUBTANK_FIRST 695
+#define AP_LOC_IMPORT_SUBTANK_FIRST 696
 /* Yggdrasil's refights: snake, bear, Magnion, Panter, Anchus brothers, frog */
-#define AP_LOC_IMPORT_REFIGHT_FIRST 697
+#define AP_LOC_IMPORT_REFIGHT_FIRST 698
 
 //197 Ice     198 Thunder   199 Flame         200 Light   201 Absorber
 #define AP_ITEM_BODY_CHIP_FIRST 197
@@ -139,8 +139,11 @@ Archipelago stuff. This file and ap.c is growing absolutely huge and could proba
 #define AP_ITEMSANITY_COUNT 82
 /* Legacy stages' 1-UPs, in Zero 2's game order */
 #define AP_LOC_IMPORT_EXLIFE_FIRST 674
-#define AP_IMPORT_EXLIFE_COUNT 21
-#define AP_PICKUP_PLACE_COUNT (AP_EXLIFE_COUNT + AP_ITEMSANITY_COUNT + AP_IMPORT_EXLIFE_COUNT)
+#define AP_IMPORT_EXLIFE_COUNT 22
+/* Legacy stages' life capsules and E-Crystals */
+#define AP_LOC_IMPORT_ITEMSANITY_FIRST 794
+#define AP_IMPORT_ITEMSANITY_COUNT 151
+#define AP_PICKUP_PLACE_COUNT (AP_EXLIFE_COUNT + AP_ITEMSANITY_COUNT + AP_IMPORT_EXLIFE_COUNT + AP_IMPORT_ITEMSANITY_COUNT)
 /* gApPickupPlaces' stageID for a legacy stage, which all share STAGE_NONE */
 #define AP_PICKUP_IMPORT 0x80
 /*
@@ -191,12 +194,12 @@ s16 ApFormComboLv(void);
 u8 ApFormNextSlash(u8 presses);
 u8 ApFormHardness(void);
 #define AP_IMPORT_ELF_COUNT 28
-#define AP_PICKUP_PLACE_NONE 0xFF
+#define AP_PICKUP_PLACE_NONE 0xFFFF
 #define ApPickupIsLocation(kind) ((kind) <= ITEM_EXLIFE)
 /*
   Identification for a pickup. Used since some pickups can move after being placed.
 */
-#define AP_PICKUP_PLACE work[3]
+#define AP_PICKUP_PLACE(p) (*(u16*)&(p)->_[2])
 
 struct ApPickupPlace {
   u8 stageID;
@@ -364,7 +367,7 @@ struct ApState {
   u8 shopHinted[(AP_SHOP_SLOTS_MAX + 7) / 8];  // shop slots SELECT has hinted
 };
 
-static_assert(sizeof(struct ApState) == 264);
+static_assert(sizeof(struct ApState) == 300);
 
 extern struct ApState gAp;
 
@@ -372,7 +375,7 @@ struct ApSeedConfig {
   u16 requiredDisks;   // Disks needed to open the final stage.
   u8 startingWeapons;  // ZeroStatus.unlockedWeapon bitfield Zero starts with
   u8 exSkillRank;      // The required mission rank that sends a stage's EX skill check
-  u8 itemsanity;       // life capsules and E-Crystals are locations (301 to 382)
+  u8 itemsanity;       // life capsules and E-Crystals are locations (301 to 382, legacy 794 to 944)
   u8 exLifeSanity;     // 1-UPs are locations (231 to 240)
   u8 selectButton;     // what the SELECT button does
   u8 damageUpgrades;   // attack increasing effects included in progressive weapons. 1=on 0=off
@@ -564,6 +567,7 @@ void ApImportGeneratorKilled(const Coords32* at);
 void ApImportCarrierKilled(const Coords32* at);
 void ApImportMoleKilled(const Coords32* at);
 void ApImportSpiderKilled(const Coords32* at);
+void ApImportBlood(s32 x, s32 y, u8 right);
 void ApImportLeaperKilled(const Coords32* at);
 void ApImportTreeFrogKilled(const Coords32* at);
 void ApCountForm(u8 form);
@@ -646,7 +650,7 @@ void ApCongratsLoop(struct GameState* g);
 #define AP_LOGO32_CIRCLES 6
 extern const u16 gApLogo32Palette[AP_LOGO32_COLOURS];
 extern const u32 gApLogo32Tiles[AP_LOGO32_TILES][16];
-#define AP_TITLE_TILES 123
+#define AP_TITLE_TILES 124
 #define AP_TITLE_FIRST_TILE 498
 #define AP_TITLE_ENTRY 16
 extern const u16 gApTitlePalette[16];
@@ -658,7 +662,7 @@ void ApResultTallyPrint(void);
 
 bool32 ApInDemo(void);
 
-u8 ApPickupPlaceIndex(u8 stageID, s32 coordX, s32 coordY);
+u16 ApPickupPlaceIndex(u8 stageID, s32 coordX, s32 coordY);
 
 struct Pickup;
 void ApInitPickupLocation(struct Pickup* p);

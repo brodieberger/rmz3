@@ -243,7 +243,10 @@ static void Bee_Update(struct Bee* p) {
   if (status & BODY_STATUS_DEAD) {
     SET_ENEMY_ROUTINE(p, ENTITY_DIE);
     s->mode[1] = BEE_EXPLODE;
-    if (status & BODY_STATUS_SLASHED) s->mode[1] = (status & BODY_STATUS_B15) ? BEE_CUT_HARD : BEE_CUT;
+    if (status & BODY_STATUS_SLASHED) {
+      ApImportBlood(s->coord.x, s->coord.y, s->work[3]);
+      s->mode[1] = (status & BODY_STATUS_B15) ? BEE_CUT_HARD : BEE_CUT;
+    }
     EXIT_BODY(p);
     Bee_Die(p);
     return;

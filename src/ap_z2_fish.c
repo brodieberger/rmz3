@@ -839,6 +839,7 @@ static void Fish_Cut(struct Fish* p, bool8 hard) {
   struct Entity* s = &p->s;
   if (s->mode[2] == 0) {
     SetMotion(s, ANIM(3));
+    ApImportBlood(s->coord.x, s->coord.y - 0x800, s->work[3]);
     createBit(p, 0, s->work[3], p->tilt);
     if (hard) {
       s->d.x = s->work[3] ? 0x180 : -0x180;

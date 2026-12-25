@@ -1723,6 +1723,10 @@ static const motion_t sGetUp[3] = {FEFNIR(23), MOTION(DM202_Z2_LEVIATHAN, 18), M
 // 0x080c6518
 static void Beaten_Init(struct Solid* p) {
   struct Entity* s = &p->s;
+  if (s->work[1] == 3) {
+    wDynamicGraphicTilenums[DM205_Z2_ELPIZO] = 608;
+    wDynamicMotionPalIDs[DM205_Z2_ELPIZO] = 9;
+  }
   s->flags |= DISPLAY | FLIPABLE;
   InitScalerotMotion1(s);
   ResetDynamicMotion(s);

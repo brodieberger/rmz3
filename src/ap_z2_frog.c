@@ -399,6 +399,7 @@ static void Frog_Die(struct Frog* p) {
       }
       PlaySound(SE_LIGHT);
       SetMotion(s, FROG(0x12));
+      ApImportBlood(s->coord.x, s->coord.y - 0x1000, s->work[3]);
       at.x = s->coord.x + (facingRight(s) ? -PIXEL(2) : PIXEL(2));
       at.y = s->coord.y + PIXEL(1);
       s->unk_2c = createTongue(s, &at, 2, 0);

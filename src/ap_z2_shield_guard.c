@@ -606,6 +606,7 @@ static void Guard_Die(struct Guard* p) {
   struct Entity* s = &p->s;
   if (s->mode[2] == 0) {
     s->mode[1] = (!onSpikes(p) && ((p->body).status & BODY_STATUS_SLASHED)) ? 1 : 0;
+    if (s->mode[1]) ApImportBlood(s->coord.x, s->coord.y - 0x1400, p->hitFromRight);
     EXIT_BODY(p);
     s->mode[2]++;
   }

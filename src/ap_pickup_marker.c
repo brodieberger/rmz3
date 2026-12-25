@@ -14,7 +14,6 @@
 /*
   The Archipelago logo floating over a pickup whose location is still unchecked.
 */
-#define AP_MARKER_PLACE work[1]
 #define AP_MARKER_PHASE work[2]
 
 static bool32 ApMarkerParentAlive(const Pickup* p) {
@@ -22,7 +21,7 @@ static bool32 ApMarkerParentAlive(const Pickup* p) {
 }
 
 static bool32 ApMarkerUnchecked(const struct Entity* e) {
-  return !ApServerChecked(gApPickupPlaces[e->AP_MARKER_PLACE].loc);
+  return !ApServerChecked(gApPickupPlaces[AP_PICKUP_PLACE((Pickup*)e->unk_28)].loc);
 }
 
 u16 ApMarkerWindow(void) {
@@ -89,10 +88,9 @@ static struct Entity* createMarker(struct Entity* parent, void* update) {
 void ApAttachElfMarker(struct Entity* parent) { createMarker(parent, ApElfMarkerUpdate); }
 
 void ApInitPickupLocation(Pickup* p) {
-  struct Entity* e;
-  u8 place;
+  u16 place;
 
-  p->AP_PICKUP_PLACE = AP_PICKUP_PLACE_NONE;
+  AP_PICKUP_PLACE(p) = AP_PICKUP_PLACE_NONE;
   /* Dropped pickups, not locations. */
   if (p->work[1] < 2) {
     return;
@@ -102,7 +100,7 @@ void ApInitPickupLocation(Pickup* p) {
   if (place == AP_PICKUP_PLACE_NONE) {
     return;
   }
-  p->AP_PICKUP_PLACE = place;
+  AP_PICKUP_PLACE(p) = place;
 
   if (ApInDemo()) {
     return;
@@ -118,8 +116,7 @@ void ApInitPickupLocation(Pickup* p) {
     return;
   }
 
-  e = createMarker((struct Entity*)p, ApPickupMarkerUpdate);
-  if (e != NULL) e->AP_MARKER_PLACE = place;
+  createMarker((struct Entity*)p, ApPickupMarkerUpdate);
 }
 
 #endif /* AP */

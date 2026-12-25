@@ -1347,11 +1347,14 @@ static_assert(AP_STAGE_COUNT == STAGE_COUNT);
   basically its coordinates so the game can send the correct check based on where the life pickup is.
   
   Every map-placed pickup that is a location
-  ten 1-UPs, 82 life capsules and E-Crystals
+  1-UPs, life capsules and E-Crystals
 */
 
 static bool32 ApPickupPlaceEnabled(u16 loc) {
   if (loc >= AP_LOC_ITEMSANITY_FIRST && loc < AP_LOC_ITEMSANITY_FIRST + AP_ITEMSANITY_COUNT) {
+    return gApSeedConfig.itemsanity;
+  }
+  if (loc >= AP_LOC_IMPORT_ITEMSANITY_FIRST && loc < AP_LOC_IMPORT_ITEMSANITY_FIRST + AP_IMPORT_ITEMSANITY_COUNT) {
     return gApSeedConfig.itemsanity;
   }
   return gApSeedConfig.exLifeSanity;
@@ -1360,10 +1363,10 @@ static bool32 ApPickupPlaceEnabled(u16 loc) {
 /*
   NONE when the spawn point is not a location in this seed
 */
-u8 ApPickupPlaceIndex(u8 stageID, s32 coordX, s32 coordY) {
+u16 ApPickupPlaceIndex(u8 stageID, s32 coordX, s32 coordY) {
   u16 mx = (u16)(coordX >> 12);
   u8 my = (u8)(coordY >> 12);
-  u8 i;
+  u16 i;
 
   for (i = 0; i < AP_PICKUP_PLACE_COUNT; i++) {
     if (gApPickupPlaces[i].stageID == stageID && gApPickupPlaces[i].mx == mx &&
@@ -1375,8 +1378,8 @@ u8 ApPickupPlaceIndex(u8 stageID, s32 coordX, s32 coordY) {
 }
 
 void ApMarkPickupCollected(Pickup* p) {
-  if (p->AP_PICKUP_PLACE != AP_PICKUP_PLACE_NONE) {
-    ApMarkLocationChecked(gApPickupPlaces[p->AP_PICKUP_PLACE].loc);
+  if (AP_PICKUP_PLACE(p) != AP_PICKUP_PLACE_NONE) {
+    ApMarkLocationChecked(gApPickupPlaces[AP_PICKUP_PLACE(p)].loc);
   }
 }
 

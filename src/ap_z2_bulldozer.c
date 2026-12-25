@@ -631,6 +631,7 @@ static void Dozer_Cut(struct Dozer* p, bool8 hard) {
   if (s->mode[2] == 0) {
     SetMotion(s, ANIM(2));
     if (onFloor(s, s->coord.y + PIXEL(8))) s->coord.y = floorY(s, s->coord.y + PIXEL(8));
+    ApImportBlood(s->coord.x, s->coord.y - (hard ? 0xC00 : 0), s->work[3]);
     createTop(p, hard, FACING_RIGHT(p));
     s->d.x = PIXEL(1);
     s->work[2] = 0;

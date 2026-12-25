@@ -279,6 +279,7 @@ gApZ2Bomber2_BossScript:
 	change_camera_mode 1
 	set_chase_mode 2
 	adjust_camera 3, 0, 7560*PX
+	set_camera_target_y 1504*PX
 	wait 60
 	clear_force_coord
 	forcekeyinput DPAD_RIGHT
@@ -310,6 +311,7 @@ gApZ2Bomber2_BossReturnScript:
 	change_camera_mode 1
 	set_chase_mode 2
 	adjust_camera 3, 0, 7560*PX
+	set_camera_target_y 1504*PX
 	wait 60
 	clear_force_coord
 	forcekeyinput DPAD_RIGHT

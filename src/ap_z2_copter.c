@@ -291,6 +291,7 @@ static void Copter_Cut(struct Copter* p) {
     (s->spr).oam.priority = 1;
     SetSpriteAnimation(p, ANIM_HIT);
     useApSheets(CreateSlashedEnemy(&s->coord, &sCutHalf, 0, right | (right << 4)));
+    ApImportBlood(s->coord.x + (right ? -PIXEL(6) : PIXEL(6)), s->coord.y + PIXEL(1), right);
     s->coord.x += right ? PIXEL(2) : -PIXEL(2);
     s->coord.y += PIXEL(1);
     s->d.x = right ? 0xC0 : -0xC0;
@@ -323,6 +324,7 @@ static void Copter_CutHard(struct Copter* p) {
   bool8 right = s->work[3];
   if (s->mode[2] == 0) {
     SetSpriteAnimation(p, ANIM_HIT);
+    ApImportBlood(s->coord.x, s->coord.y, right);
     useApSheets(CreateSlashedEnemy(&s->coord, &sCutHalfHard, 0, right | (right << 4)));
     s->d.x = right ? (RANDOM(RNG_0202f388) & 0xFF) - 0x37F : (RANDOM(RNG_0202f388) & 0xFF) + 0x281;
     s->d.y = -0x380;

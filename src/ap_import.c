@@ -8,6 +8,7 @@
 #include "script.h"
 #include "spawn.h"
 #include "stagerun.h"
+#include "vfx.h"
 
 #if AP
 
@@ -64,6 +65,14 @@ void ApImportSelect(u8 n) {
 }
 
 // Imports on the stage select's legacy page.
+// Zero 2 JP's hit splash, 0x080aca14
+void ApImportBlood(s32 x, s32 y, u8 right) {
+  Coords32 c;
+  c.x = x;
+  c.y = y;
+  FUN_080b2b40(0, &c, 0x200, right);
+}
+
 u8 ApImportCount(void) { return (gApSeedConfig.legacyStages == AP_LEGACY_ALL) ? AP_IMPORT_COUNT : 0; }
 
 const char_t* ApImportName(u8 n) { return gApImportedStages[n].name; }

@@ -1393,6 +1393,7 @@ static void Magnion_Die(struct Magnion* p) {
           half->work[3] = FACING_RIGHT(s) ^ side;
         }
         SetSpriteAnimation(p, MAG(0x25));
+        ApImportBlood(s->coord.x + 0x1800 - side * 0x3000, s->coord.y - 0x3000, side);
       } else {
         SetSpriteAnimation(p, MAG(0x24));
       }

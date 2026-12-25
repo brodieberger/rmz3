@@ -487,6 +487,7 @@ static void split(struct Ball* p, bool8 hard) {
     SET_XFLIP(p, s->work[3]);
     s->angle = 0;
     createHalf(p, s->coord.x + (s->work[3] ? PIXEL(2) : -PIXEL(2)), hard);
+    ApImportBlood(s->coord.x + (s->work[3] ? PIXEL(2) : -PIXEL(2)), s->coord.y, !s->work[3]);
     s->work[2] = 0;
     p->rollAngle = 0;
     p->rollStep = 1;

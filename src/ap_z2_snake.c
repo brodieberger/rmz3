@@ -249,6 +249,7 @@ static void Snake_Die(struct Snake* p) {
   if (s->mode[2] == 0) {
     s->unk_28 = NULL;
     if ((p->body).status & BODY_STATUS_SLASHED) {
+      ApImportBlood(s->coord.x, s->coord.y - 0x2900, p->_bc);
       SetSpriteAnimation(p, SNAKE(0x13));
       if (facingRight(s)) {
         s->d.x = 64;
