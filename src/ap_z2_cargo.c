@@ -104,7 +104,7 @@ static void Cargo_Init(struct Solid* p) {
   INIT_BODY(p, &sBody[n], 24, NULL);
   s->flags2 |= ENTI_PHYSICS;
   s->size = &sSize[n];
-  s->physicsAttr = 0x801;
+  s->physicsAttr = SHAPE_BLOCK;
   Cargo_Update(p);
 }
 

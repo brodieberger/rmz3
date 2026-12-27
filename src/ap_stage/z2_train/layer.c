@@ -465,7 +465,7 @@ static void Crate_Update(struct Crate* p) {
       if (p->carrier->mode[1] != 4) break;
       s->flags2 |= ENTI_PHYSICS;
       s->size = &sCarriedSize;
-      s->physicsAttr = 0x801;
+      s->physicsAttr = SHAPE_BLOCK;
       patchCrate(s, sNoCrateTiles);
       s->mode[1]++;
       break;
