@@ -397,7 +397,7 @@ static s32 ApRingEase(u8 t) {
 }
 
 static void ApRingTilePos(u8 i, s32* x, s32* y, s32* depth) {
-  u8 angle = (u8)((640 + i * RING_STEP - sApRingTurn) / 10);
+  u8 angle = (u8)((640 - i * RING_STEP + sApRingTurn) / 10);
 
   *x = RING_X - 8 + Cos(angle, 42 * sApRingRadius >> 8);
   *y = RING_Y - 8 + Sin(angle, 24 * sApRingRadius >> 8);
@@ -617,6 +617,7 @@ void ApFormFocusLoop(struct GameState* g) {
   if (sApRingPhase != RING_OPEN) MENU->unk_51 = 1;
   switch (MENU->unk_4b) {
     case 0:
+      ApLoadFormIcons();
       sApRingSel = 0;
       for (i = 0; i < RING_TILES; i++) {
         if (sRingForm[i] == gApSavedata.form) sApRingSel = i;
@@ -740,7 +741,6 @@ const char_t* ApFormName(u8 form) { return ApFormOwned(form) ? sFormNames[form] 
 void ApCreateFigureTint(struct GameState* g) {
   struct Widget* w = (struct Widget*)AllocEntityLast(gWidgetHeaderPtr);
 
-  ApLoadFormIcons();
   sApRingPhase = RING_GONE;
   sApRingDim = 0;
   sApPanelUp = FALSE;
