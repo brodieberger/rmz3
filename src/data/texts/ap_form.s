@@ -50,67 +50,58 @@ gApFormNameLocked:
 
 .global gApFormInfoNormal
 gApFormInfoNormal:
-	.string "{RED}NORMAL FORM{RED_END}\n"
-	.string "Your basic form,\n"
-	.string "Standard stats.$"
+	.string "Your basic form.$"
 
 .global gApFormInfoEnergy
 gApFormInfoEnergy:
-	.string "{RED}ENERGY FORM{RED_END}\n"
 	.string "Drops increased,\n"
-	.string "2 shots on screen.$"
+	.string "2 shots on screen,\n"
+	.string "slower combo.$"
 
 .global gApFormInfoErase
 gApFormInfoErase:
-	.string "{RED}ERASE FORM{RED_END}\n"
-	.string "Saber/shield throw\n"
-	.string "erases bullets.$"
+	.string "Saber and thrown\n"
+	.string "Shield Boomerang\n"
+	.string "erase bullets.$"
 
 .global gApFormInfoDefense
 gApFormInfoDefense:
-	.string "{RED}DEFENSE FORM{RED_END}\n"
 	.string "Take less damage\n"
 	.string "with no knockback.$"
 
 .global gApFormInfoRise
 gApFormInfoRise:
-	.string "{RED}RISE FORM{RED_END}\n"
 	.string "3rd Saber slash\n"
-	.string "dmg+speed up.$"
+	.string "does more damage\n"
+	.string "and is faster.$"
 
 .global gApFormInfoPower
 gApFormInfoPower:
-	.string "{RED}POWER FORM{RED_END}\n"
 	.string "One slow, damaging\n"
 	.string "Saber slash.$"
 
 .global gApFormInfoActive
 gApFormInfoActive:
-	.string "{RED}ACTIVE FORM{RED_END}\n"
-	.string "Jump/dashing Saber\n"
+	.string "Jumping and\n"
+	.string "dashing Saber\n"
 	.string "attacks spin.$"
 
 .global gApFormInfoX
 gApFormInfoX:
-	.string "{RED}X FORM{RED_END}\n"
 	.string "Stronger Buster,\n"
 	.string "4 shots on screen.$"
 
 .global gApFormInfoProto
 gApFormInfoProto:
-	.string "{RED}PROTO FORM{RED_END}\n"
-	.string "Only sh. boomerang\n"
-	.string "can be charged.$"
+	.string "Only the Shield\n"
+	.string "Boomerang can be\n"
+	.string "charged.$"
 
 .global gApFormInfoUltimate
 gApFormInfoUltimate:
-	.string "{RED}ULTIMATE FORM{RED_END}\n"
 	.string "Do charged attacks\n"
-	.string "w/button commands.$"
-
-.global gApFormInfoLocked
-gApFormInfoLocked:
-	.string "{RED}NOT FOUND{RED_END}$"
+	.string "with button\n"
+	.string "commands.$"
 
 .global gApFormStatsNormal
 gApFormStatsNormal:

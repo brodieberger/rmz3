@@ -180,6 +180,7 @@ void ApFigureOutlineStep(void);
 void ApFigureOutlineOff(struct GameState* g);
 void ApFormFocusLoop(struct GameState* g);
 void ApCreateFigureTint(struct GameState* g);
+void ApFigureEdges(void);
 u8 ApFormSelected(void);
 void ApPrintFormInfo(u8 form);
 const char_t* ApFormName(u8 form);

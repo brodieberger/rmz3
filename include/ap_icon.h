@@ -8,7 +8,7 @@
   Item popup icons
 */
 
-#define AP_ICON_COUNT 61
+#define AP_ICON_COUNT 70
 #define AP_ICON_NONE 0xFF   /* no icon for this item: the popup draws a plain bubble */
 #define AP_ICON_TILES 4
 #define AP_ICON_PAL 11
@@ -75,6 +75,15 @@ enum {
   AP_ICON_LEGACY_13,
   AP_ICON_LEGACY_14,
   AP_ICON_LEGACY_15,
+  AP_ICON_FORM_ENERGY,
+  AP_ICON_FORM_ERASE,
+  AP_ICON_FORM_DEFENSE,
+  AP_ICON_FORM_RISE,
+  AP_ICON_FORM_POWER,
+  AP_ICON_FORM_ACTIVE,
+  AP_ICON_FORM_X,
+  AP_ICON_FORM_PROTO,
+  AP_ICON_FORM_ULTIMATE,
 };
 
 struct ApIconSprite {

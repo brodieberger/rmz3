@@ -215,12 +215,39 @@ static void ApTint(u16 c, u8 form, s32* rgb) {
   rgb[2] = (hue[2] * l / 31 * 7 + rgb[2]) / 8;
 }
 
+static const u8 sEdgeColor[7] = {0, 0, 0, 8, 10, 11, 12};
+
+static void ApEdgeColors(u32* row) {
+  u32 v = *row;
+  u32 out = 0;
+  u8 i, c;
+
+  for (i = 0; i < 32; i += 4) {
+    c = (v >> i) & 15;
+    if (c >= 3 && c < 7) c = sEdgeColor[c];
+    out |= (u32)c << i;
+  }
+  *row = out;
+}
+
+void ApFigureEdges(void) {
+  u32* tiles = (u32*)(VRAM + (u32)CHAR_BASE(1));
+  u8 i;
+
+  for (i = 0; i < 4; i++) {
+    ApEdgeColors(&tiles[(0x180 + i) * 8 + 6]);
+    ApEdgeColors(&tiles[(0x180 + i) * 8 + 7]);
+    ApEdgeColors(&tiles[(0x19C + i) * 8 + 0]);
+    ApEdgeColors(&tiles[(0x19C + i) * 8 + 1]);
+  }
+}
+
 static void ApFormPalette(void) {
   u16* pltt = (u16*)PLTT;
   u8 i, j;
   s32 from[3], to[3], w, glow, v;
 
-  if (sApTintFrames == 0) {
+  if (sApTintFrames == 0 || gGameState.mode[0] != MODE_MENU) {
     gPaletteManager.post_process = NULL;
     return;
   }
@@ -246,9 +273,10 @@ static void ApFormPalette(void) {
   }
   // Border tiles hold part of figure.
   for (i = 7; i < 16; i++) pltt[OUTLINE_PAL * 16 + i] = pltt[FIGURE_PAL * 16 + i];
+  for (i = 3; i < 7; i++) pltt[OUTLINE_PAL * 16 + sEdgeColor[i]] = pltt[FIGURE_PAL * 16 + i];
   if (sApSpread != 0 && ++sApSpread > SPREAD_FRAMES) sApSpread = 0;
   if (sApRingDim != 0) ApRingDim();
-  if (sApPanelUp) pltt[0] = 4 << 10;  // EX Skills box navy
+  if (sApPanelUp) pltt[0] = (u16)((gPaletteManager.filter[0] / 8) << 10);  // EX Skills box navy
 }
 
 // Chip plate, 20x20
@@ -407,7 +435,13 @@ static void ApFormTile_Init(struct Widget* w) {
 
 // Invisible, tints figure.
 static void ApFigureTint_Update(struct Widget* w) {
+  struct GameState* g = &gGameState;
+
   (w->s).flags &= ~DISPLAY;
+  if (MENU->unk_4c != 0 && MENU->unk_4d != 0) {
+    SET_WIDGET_ROUTINE(w, ENTITY_DISAPPEAR);
+    return;
+  }
   if (sApRingPhase == RING_GONE && sApTintForm != gApSavedata.form) {
     sApTintFrom = sApTintForm;
     sApTintForm = gApSavedata.form;
@@ -415,7 +449,7 @@ static void ApFigureTint_Update(struct Widget* w) {
   }
   sApTintFrames = 2;
   gPaletteManager.post_process = ApFormPalette;
-  if ((gGameState.menuBgMap1[7 * 32 + 12] >> 12) != OUTLINE_PAL) ApFigureBorderPal(&gGameState, OUTLINE_PAL);
+  if ((g->menuBgMap1[7 * 32 + 12] >> 12) != OUTLINE_PAL) ApFigureBorderPal(g, OUTLINE_PAL);
 }
 
 static void ApFormTile_Update(struct Widget* w) {
@@ -481,7 +515,6 @@ extern const char_t gApFormInfoActive[];
 extern const char_t gApFormInfoX[];
 extern const char_t gApFormInfoProto[];
 extern const char_t gApFormInfoUltimate[];
-extern const char_t gApFormInfoLocked[];
 extern const char_t gApFormStatsNormal[];
 extern const char_t gApFormStatsEnergy[];
 extern const char_t gApFormStatsErase[];
@@ -561,10 +594,7 @@ void ApPrintFormInfo(u8 form) {
 
   // Text waits for panel to open.
   if (sApPanelT <= PANEL_GROW || sApPanelH[0] < PANEL_BOTTOM / 2 || sApPanelH[1] < PANEL_BOTTOM / 2) return;
-  if (!ApFormOwned(form)) {
-    PrintString(gApFormInfoLocked, 1, 0);
-    return;
-  }
+  if (!ApFormOwned(form)) return;
   PrintString(sFormInfo[form], 1, 0);
   for (row = 0; row < 3 && sFormStars[form][row] != 0; row++) {
     if (row != 0) *c++ = AP_CHAR_LF;
@@ -584,6 +614,7 @@ void ApFormFocusLoop(struct GameState* g) {
   s16 target;
   struct Widget* cursor;
 
+  if (sApRingPhase != RING_OPEN) MENU->unk_51 = 1;
   switch (MENU->unk_4b) {
     case 0:
       sApRingSel = 0;
@@ -711,6 +742,9 @@ void ApCreateFigureTint(struct GameState* g) {
 
   ApLoadFormIcons();
   sApRingPhase = RING_GONE;
+  sApRingDim = 0;
+  sApPanelUp = FALSE;
+  sApOutlineOn = FALSE;
   sApTintForm = gApSavedata.form;
   sApSpread = 0;
   if (w != NULL) {

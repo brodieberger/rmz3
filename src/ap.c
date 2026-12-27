@@ -1016,6 +1016,9 @@ u8 ApIconOf(u16 apItemID) {
   if (apItemID == AP_ITEM_CRYSTALS) {
     return AP_ICON_CRYSTAL;
   }
+  if (apItemID >= AP_ITEM_FORM_FIRST && apItemID <= AP_ITEM_FORM_LAST) {
+    return (u8)(AP_ICON_FORM_ENERGY + (apItemID - AP_ITEM_FORM_FIRST));
+  }
   return AP_ICON_NONE;
 }
 

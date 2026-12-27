@@ -94,6 +94,9 @@ static void MainMenuFocusLoop_Body(struct GameState* g);
 static void MainMenuFocusLoop_Foot(struct GameState* g);
 static void MainMenuFocusLoop_Escape(struct GameState* g);
 void menu_080f54a0(struct GameState* g);
+#if AP
+static void stopFigureGlow(struct GameState* g);
+#endif
 void printMainMenuString(struct GameState* g);
 
 u8 CheckUnlockedFoot(struct GameState* g, u8 r1);
@@ -1470,6 +1473,9 @@ NON_MATCH_AP static void MainMenuLoop_Update(struct GameState* g) {
   struct MenuState* m;
 
   gMainMenuFocusLoops[g->mode[3]](g);
+#if AP
+  if (g->mode[2] != 1) return;
+#endif
   m = MENU;
   if (m->enabledItems & (0x38 | (1 << AP_MENU_FORM))) {
     menu_080f54a0(g);
@@ -1702,6 +1708,12 @@ NON_MATCH_AP static void MainMenuFocusLoop_NoFocus(struct GameState* g) {
   u8 next;
 
   MENU->unk_4b = 0;
+#if AP
+  if (MENU->unk_00[3] == AP_FIGURE_GLOW_ALL && (gJoypad[0].pressed & (B_BUTTON | L_BUTTON | R_BUTTON))) {
+    stopFigureGlow(g);
+    MENU->unk_00[3] = 0xFF;
+  }
+#endif
   if (TrySlideMenu(g)) {
     return;
   }
@@ -3295,6 +3307,9 @@ NON_MATCH_AP void menu_080f54a0(struct GameState* g) {
   }
   LoadGraphic(BG_GRAPHIC(u8_ARRAY_08386378[pose]), (void*)((gVideoRegBuffer.bgcnt[1] & 0xC) << 12));
   LoadPalette(BG_PALETTE(u8_ARRAY_08386378[pose]), 0);
+#if AP
+  if (MENU->enabledItems & (1 << AP_MENU_FORM)) ApFigureEdges();
+#endif
   if (u8_ARRAY_08386388[pose] != u8_ARRAY_08386388[prev]) {
     CopyBgMap(g->menuBgMap1, SELF_REL_PTR(&gBgMapOffsets[u8_ARRAY_08386388[pose]]), 12, 7);
     RequestBgMapTransfer(g->menuBgMap1, (void*)((gVideoRegBuffer.bgcnt[1] & 0x1F00) << 3), 0x1000);
