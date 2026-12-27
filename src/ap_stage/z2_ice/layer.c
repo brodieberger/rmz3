@@ -75,6 +75,8 @@ static void Stage_Update(Coords32* _ UNUSED) {
   ANIMATE(TILESET(1) == 4, 88);
   ANIMATE(TILESET(0) == 5, 89);
 
+  if (x > PIXEL(4800)) gOverworld.sea = x > PIXEL(5536) && x < PIXEL(5824) ? PIXEL(1264) : 0x7FFFFFFF;
+
   if (w->swept) {
     gCollisionManager.sweep &= ~(1 << FACTION_ENEMY);
   } else if (gStageRun.checkpoint == 0 && x >= PIXEL(6240)) {

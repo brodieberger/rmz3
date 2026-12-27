@@ -796,7 +796,8 @@ const EnemyRoutine gApZ2IceBlockRoutine = {
 static void setSolid(struct Entity* s, const struct Rect* size) {
   s->flags2 |= ENTI_PHYSICS;
   s->size = size;
-  s->physicsAttr = SHAPE_BLOCK;
+  s->physicsAttr = MTATTR_CONVEYOR1 | MTATTR_B11 | SHAPE_BLOCK;
+  if (((struct Block*)s)->cracks == 0) s->physicsAttr |= MTATTR_SLIP;
 }
 
 // 0x08070d3c
