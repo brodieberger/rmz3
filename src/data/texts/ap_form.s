@@ -77,8 +77,9 @@ gApFormInfoRise:
 
 .global gApFormInfoPower
 gApFormInfoPower:
-	.string "One slow, damaging\n"
-	.string "Saber slash.$"
+	.string "Combo replaced\n"
+	.string "with one slower,\n"
+	.string "powerful slash.$"
 
 .global gApFormInfoActive
 gApFormInfoActive:
