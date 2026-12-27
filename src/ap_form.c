@@ -504,7 +504,7 @@ static const char_t* const sFormStats[1 + AP_FORM_ULTIMATE + 1] = {
     gApFormStatsPower,  gApFormStatsActive, gApFormStatsX,     gApFormStatsProto,   gApFormStatsUltimate,
 };
 static const u8 sFormStars[1 + AP_FORM_ULTIMATE + 1][3] = {
-    {2, 2, 2}, {3, 1, 1}, {3, 1, 0}, {1, 4, 3}, {3, 0, 0},
+    {2, 2, 2}, {3, 1, 1}, {3, 1, 0}, {1, 4, 3}, {3, 3, 0},
     {4, 3, 1}, {4, 1, 0}, {4, 3, 1}, {4, 1, 1}, {3, 3, 3},
 };
 

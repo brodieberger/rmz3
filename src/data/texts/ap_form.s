@@ -76,7 +76,7 @@ gApFormInfoDefense:
 gApFormInfoRise:
 	.string "{RED}RISE FORM{RED_END}\n"
 	.string "3rd Saber slash\n"
-	.string "increased damage.$"
+	.string "dmg+speed up.$"
 
 .global gApFormInfoPower
 gApFormInfoPower:
@@ -130,7 +130,7 @@ gApFormStatsDefense:
 
 .global gApFormStatsRise
 gApFormStatsRise:
-	.string "SPEED$"
+	.string "SPEED\nCOMBO$"
 
 .global gApFormStatsPower
 gApFormStatsPower:
