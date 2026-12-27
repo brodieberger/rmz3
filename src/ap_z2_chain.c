@@ -1042,7 +1042,8 @@ static void Chain_Init(struct Weapon* p) {
     SetSpriteAnimation(p, TIP(sTipAnim[sChain.aim]));
     s->flags |= COLLIDABLE;
     INIT_BODY(p, sCollisions[sChain.aim], 1, onHit);
-    (p->body).atk += ApChainBonus((struct Zero*)s->unk_28);
+    (p->body).atk = 4 + ApChainBonus((struct Zero*)s->unk_28);
+    (p->body).forceFlags |= FORCE_DAMAGE;
   } else {
     SetSpriteAnimation(p, TIP((s->work[1] & 1) ? 8 : 7));
   }
@@ -1170,7 +1171,7 @@ void ApDrawChainHudIcon(u16* bg0, struct Zero* z) {
 }
 
 u8 ApChainBonus(struct Zero* z) {
-  u8 bonus = isElfUsed_2(z, ELF_RODERAS) != 0;
+  u8 bonus = (isElfUsed_2(z, ELF_RODERAS) != 0) + ApFormRodBonus();
   return gApSavedata.chainLevel > 2 ? bonus + gApSavedata.chainLevel - 2 : bonus;
 }
 

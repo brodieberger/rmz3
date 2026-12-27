@@ -224,6 +224,7 @@ static void ap_slash(struct Zero* z, u8 routine) {
 static bool32 ap_next_slash(struct Zero* z) {
   u8 next;
   if (((z->unk_b4).status.menuZeroColor == MZC_HARD) || ((z->s).motion.cmdIdx < 4)) return FALSE;
+  if (ApFormOn(AP_FORM_ENERGY) && !IsSpriteAnimEnd(z)) return FALSE;
   next = ApFormNextSlash(z->tripleSlashCounter);
   if (next == 0) return FALSE;
   if (next == 3 && ((z->input).val & ZERO_INPUT_DPAD_UP) && isElfUsed_2(z, ELF_LIZETUS)) {

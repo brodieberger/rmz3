@@ -118,7 +118,7 @@ gApFormStatsNormal:
 
 .global gApFormStatsEnergy
 gApFormStatsEnergy:
-	.string "BUSTER\nSPEED$"
+	.string "BUSTER\nSPEED\nCOMBO$"
 
 .global gApFormStatsErase
 gApFormStatsErase:
